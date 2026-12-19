@@ -8,12 +8,19 @@ namespace TaskbarLogiBattery.Tests
     {
         static int passed, failed;
 
-        static int Main()
+        static int Main(string[] args)
         {
             try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); }   // no byte order mark in the CI log
             catch (Exception) { }
 
+            if (args.Length == 2 && args[0] == "--sheet")
+            {
+                IconSheet.Save(args[1]);
+                return 0;
+            }
+
             LanguageTests.All();
+            DeviceIconTests.All();
 
             Console.WriteLine();
             Console.WriteLine(passed + " passed, " + failed + " failed, 0 skipped");
