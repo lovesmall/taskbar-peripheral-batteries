@@ -57,6 +57,10 @@ Should work with (same protocols, not every model tested):
 If yours is missing, run `TaskbarPeripheralBatteries.exe --probe` in a terminal and paste the output in an
 [issue](../../issues). `--probe --raw` adds the raw HID++ traffic.
 
+For a device of another brand, `TaskbarPeripheralBatteries.exe --listen VID[:PID] [seconds]` (for example
+`--listen 0A12:1004 90`) prints everything its HID collections send while you switch it off and on, plug in the
+charger and so on. It only listens: nothing is sent to the device.
+
 ## Usage
 
 | Action | What it does |
