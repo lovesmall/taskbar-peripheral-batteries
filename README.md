@@ -80,9 +80,8 @@ If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and past
 Battery (red when low, with a bolt while charging), percentage, or the device. Icons are drawn for the taskbar's size
 and theme and redrawn when you change either.
 
-In the device style a mouse, keyboard or gamepad is an outline that fills up with the charge: a mouse from the bottom
-up, a keyboard and a gamepad from left to right. The fill turns red when the battery is low, and a device that is not
-connected is a dimmed outline. Other devices (headsets …) keep their glyph with a small bar underneath, as in the
+In the device style a mouse, keyboard or gamepad is an outline that fills up with the charge, from the bottom up.
+The fill turns red when the battery is low, and a device that is not connected is a dimmed outline. Other devices (headsets …) keep their glyph with a small bar underneath, as in the
 picture above.
 
 ![Mouse, keyboard and gamepad at 100, 75, 50, 25, 15 and 3 %, and not connected](docs/device-icons.png)

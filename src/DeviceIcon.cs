@@ -6,9 +6,8 @@ using System.Runtime.InteropServices;
 namespace TaskbarLogiBattery
 {
     // The "Device" tray style for mice, keyboards and gamepads: the device's outline, filled with the charge.
-    // A mouse fills from the bottom up, a keyboard and a gamepad from left to right. Small marks (wheel, keys,
-    // sticks) show in the empty part and are cut out of the filled part, so a full icon still reads as its
-    // device. The pixels are computed here, without GDI+: every size is drawn for its own pixel grid and the
+    // Every device fills from the bottom up. Small marks (wheel, keys, sticks) show in the empty part and are
+    // cut out of the filled part, so a full icon still reads as its device. The pixels are computed here, without GDI+: every size is drawn for its own pixel grid and the
     // result is the same on every machine.
     static class DeviceIcon
     {
@@ -60,7 +59,7 @@ namespace TaskbarLogiBattery
                             float x = px + (sx + 0.5f) / Samples, y = py + (sy + 0.5f) / Samples;
                             if (!g.Inside(x, y, 0)) continue;
                             bool mark = g.Mark(x, y);
-                            bool filled = percent >= 0 && (g.Vertical ? y >= edge : x < edge);
+                            bool filled = percent >= 0 && y >= edge;
                             if (filled) { if (!mark) inFill++; }
                             else if (mark || !g.Inside(x, y, g.Stroke)) inOutline++;
                         }
@@ -69,8 +68,8 @@ namespace TaskbarLogiBattery
             return pixels;
         }
 
-        // The pixel line between the filled and the empty part: rows from it down (mouse) or columns left of it
-        // (keyboard, gamepad) are filled. Any charge above zero shows at least one pixel inside the outline.
+        // The pixel row where the fill starts: it and every row below it are filled. Any charge above zero shows
+        // at least one row inside the outline.
         public static int FillEdge(int size, Shape shape, int percent)
         {
             Geometry g = Geometry.For(shape, size);
@@ -79,11 +78,10 @@ namespace TaskbarLogiBattery
 
         static int FillEdge(Geometry g, int size, int percent)
         {
-            if (percent <= 0) return g.Vertical ? size : 0;
-            if (percent >= 100) return g.Vertical ? 0 : size;
+            if (percent <= 0) return size;
+            if (percent >= 100) return 0;
             float span = (g.Hi - g.Lo) * percent / 100f;
-            if (g.Vertical) return Math.Min(Round(g.Hi - span), (int)Math.Floor(g.Hi) - 1);
-            return Math.Max(Round(g.Lo + span), (int)Math.Ceiling(g.Lo) + 1);
+            return Math.Min(Round(g.Hi - span), (int)Math.Floor(g.Hi) - 1);
         }
 
         static uint Blend(uint a, int na, uint b, int nb)
@@ -106,8 +104,7 @@ namespace TaskbarLogiBattery
         abstract class Geometry
         {
             public float Stroke;       // outline thickness
-            public bool Vertical;      // fills bottom-up; otherwise left to right
-            public float Lo, Hi;       // the inside of the outline along the fill direction
+            public float Lo, Hi;       // top and bottom of the inside of the outline: the range the fill moves in
 
             public abstract bool Inside(float x, float y, float inset);
             public abstract bool Mark(float x, float y);
@@ -155,7 +152,6 @@ namespace TaskbarLogiBattery
             {
                 float k = size / 16f;
                 Stroke = StrokeFor(size);
-                Vertical = true;
                 cx = size / 2;
                 halfW = ShortHalf(size);
                 top = 0;
@@ -207,21 +203,19 @@ namespace TaskbarLogiBattery
                 float k = size / 16f;
                 this.size = size;
                 Stroke = StrokeFor(size);
-                Vertical = false;
                 cx = size / 2f;
                 cy = size / 2;
                 halfW = size / 2f;
                 halfH = ShortHalf(size);
                 radius = 2.5f * k;
-                Lo = Stroke;
-                Hi = size - Stroke;
+                Lo = cy - halfH + Stroke;
+                Hi = cy + halfH - Stroke;
 
                 // Two rows spread evenly over the inside: four keys, then the space bar.
                 key = Math.Max(1, Round(k));
-                float insideTop = cy - halfH + Stroke, insideBottom = cy + halfH - Stroke;
-                float gap = (insideBottom - insideTop - 2 * key) / 3f;
-                keysTop = Round(insideTop + gap);
-                spaceTop = Round(insideBottom - gap - key);
+                float gap = (Hi - Lo - 2 * key) / 3f;
+                keysTop = Round(Lo + gap);
+                spaceTop = Round(Hi - gap - key);
                 keyLeft[0] = Round(cx - 4.5f * k - key / 2f);
                 keyLeft[1] = Round(cx - 1.5f * k - key / 2f);
                 keyLeft[2] = size - keyLeft[1] - key;
@@ -254,11 +248,10 @@ namespace TaskbarLogiBattery
                 k = size / 16f;
                 this.size = size;
                 Stroke = StrokeFor(size);
-                Vertical = false;
                 cx = size / 2f;
                 top = Round(3 * k);
-                Lo = cx - 7.8f * k + Stroke;
-                Hi = cx + 7.8f * k - Stroke;
+                Lo = top + Stroke;
+                Hi = top + 11 * k - Stroke;   // the grips end 11 design pixels below the top edge
                 stick = Math.Max(2, Round(2 * k));
                 stickLeft = Round(cx - 3 * k - stick / 2f);
                 stickTop = Round(top + 4 * k - stick / 2f);
