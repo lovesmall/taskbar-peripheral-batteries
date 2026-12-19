@@ -33,6 +33,7 @@ Confirmed on real hardware:
 | PRO X 2 LIGHTSPEED headset | LIGHTSPEED dongle | Centurion, battery feature `0x0104` |
 | PRO X SUPERLIGHT 2 mouse | LIGHTSPEED receiver, or USB-C cable | HID++ 2.0 `0x1004` Unified Battery |
 | PRO X TKL LIGHTSPEED keyboard | LIGHTSPEED receiver, or USB-C cable | HID++ 2.0 `0x1004` Unified Battery |
+| Xbox controller (rechargeable battery) | Xbox Wireless Adapter for Windows | XInput battery level |
 
 Should work with (same protocols, not every model tested):
 
@@ -41,9 +42,9 @@ Should work with (same protocols, not every model tested):
   HID++ 2.0 devices with a battery feature (`0x1004`, `0x1000`, `0x1001`)
 - **Headsets** with HID++ battery reporting (`0x1F20` / `0x1004`): G533, G733, G933, G935, G535, PRO X Wireless and similar
 - **Newer headsets** that use the Centurion protocol like the PRO X 2
-- **Xbox controllers** on the Xbox Wireless Adapter for Windows (not yet confirmed on real hardware). Windows only
-  reports four levels for them, so the charge is approximate: full, about 55 %, about 25 % or about 5 %. A controller
-  on Bluetooth or on a USB cable reports no battery and is not listed
+- **Xbox controllers** on the Xbox Wireless Adapter for Windows. Windows only reports four levels for them, so the
+  charge is approximate: full, about 55 %, about 25 % or about 5 %. A controller on Bluetooth or on a USB cable
+  reports no battery and is not listed
 
 If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and paste the output in an
 [issue](../../issues). `--probe --raw` adds the raw HID++ traffic.

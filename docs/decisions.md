@@ -44,4 +44,4 @@
 - **不显示的情况**：蓝牙连接（XInput 读不到电量）、USB 线连接（XInput 报告为有线、没有电池）、电池类型未知（文档说明此时档位无效）。
 - **设备身份**：XInput 不提供序列号或型号，所以手柄按槽位识别，设备 ID 是 `x1` 到 `x4`，名字是 “Xbox Controller”“Xbox Controller 2”…，可以在菜单里改名。同一个手柄换了槽位会被当成另一个设备。
 - **数据**：和罗技设备一样记在 `HKCU\Software\TaskbarLogiBattery\Devices\x1` 这样的键下；“忘记此设备”会删除它，别的数据不受影响。
-- **未验证**：没有在真实手柄上测试过。`TaskbarLogiBattery.exe --probe` 会打印每个槽位 Windows 报告的原始内容，用来确认。
+- **验证情况**：2026-12-19 在真实硬件上确认过一次。手柄用充电电池、通过 Xbox 无线适配器连接，`--probe` 输出 `XInput slot 1: NiMH battery, level full`，设备列表里出现 `x1 Xbox Controller 100%`。“中”“低”“空”三档和关机后的断开还没有在真机上观察到。`TaskbarLogiBattery.exe --probe` 会打印每个槽位 Windows 报告的原始内容，可以随时再确认。
