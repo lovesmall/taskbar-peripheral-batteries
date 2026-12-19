@@ -5,11 +5,13 @@ using Microsoft.Win32;
 
 namespace TaskbarLogiBattery
 {
-    // User preferences, persisted under HKCU\Software\TaskbarLogiBattery (one value per public field:
+    // User preferences, persisted under HKCU\Software\TaskbarPeripheralBatteries (one value per public field:
     // bools and ints as DWORDs, strings as REG_SZ).
     class Settings
     {
-        public static string Key = @"Software\TaskbarLogiBattery";
+        public static string Key = @"Software\TaskbarPeripheralBatteries";
+        public const string LegacyKey = @"Software\TaskbarLogiBattery";   // the app's name before the rename
+        const string ImportedValue = "ImportedLegacySettings";
 
         public bool NotifyConnect = true;
         public bool NotifyDisconnect = true;
@@ -58,6 +60,39 @@ namespace TaskbarLogiBattery
                 if (string.IsNullOrWhiteSpace(alias)) k.DeleteValue("Alias", false);
                 else k.SetValue("Alias", alias.Trim());
             }
+        }
+
+        // Once, on the first run under the new name: take over the settings, device names and remembered devices
+        // of TaskbarLogiBattery. A value this app already has is kept, and the old key is left as it is.
+        // Returns true when something was copied.
+        public static bool ImportLegacy(string fromKey, string toKey)
+        {
+            using (RegistryKey to = Registry.CurrentUser.CreateSubKey(toKey))
+            {
+                if (to.GetValue(ImportedValue) != null) return false;
+                to.SetValue(ImportedValue, 1, RegistryValueKind.DWord);
+                using (RegistryKey from = Registry.CurrentUser.OpenSubKey(fromKey))
+                {
+                    if (from == null) return false;
+                    return Copy(from, to) > 0;
+                }
+            }
+        }
+
+        static int Copy(RegistryKey from, RegistryKey to)
+        {
+            int copied = 0;
+            foreach (string name in from.GetValueNames())
+            {
+                if (to.GetValue(name) != null) continue;
+                to.SetValue(name, from.GetValue(name), from.GetValueKind(name));
+                copied++;
+            }
+            foreach (string sub in from.GetSubKeyNames())
+                using (RegistryKey a = from.OpenSubKey(sub))
+                using (RegistryKey b = to.CreateSubKey(sub))
+                    copied += Copy(a, b);
+            return copied;
         }
 
         public static Settings Load()

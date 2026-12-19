@@ -14,8 +14,8 @@ namespace TaskbarLogiBattery
     // The app: an invisible window that owns the tray icon(s), the flyout, the menu and the notifications.
     class App : Form
     {
-        public const string AppName = "TaskbarLogiBattery";
-        public const string WindowTitle = "TaskbarLogiBattery.Main";
+        public const string AppName = "Taskbar Peripheral Batteries";   // as shown to the user
+        public const string WindowTitle = "TaskbarPeripheralBatteries.Main";
         public const int ShowFlyoutMessage = 0x8000 + 0x43;   // sent by a second instance
         const uint MainIconId = 1;
 

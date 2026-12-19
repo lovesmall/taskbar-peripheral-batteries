@@ -42,7 +42,7 @@ namespace TaskbarLogiBattery
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
-            Text = "TaskbarLogiBattery.Widget";
+            Text = "TaskbarPeripheralBatteries.Widget";
             measureDc = CreateCompatibleDC(IntPtr.Zero);
         }
 

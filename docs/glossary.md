@@ -5,6 +5,7 @@
 | 术语 | 代码里的名字 | 含义 |
 | --- | --- | --- |
 | 上游 | upstream | 原作者的仓库 `batuhanbecel/TaskbarLogiBattery` |
+| 旧版 | legacy | 改名之前的程序 TaskbarLogiBattery，包括上游发布的版本 |
 | 托盘图标 | tray icon | 通知区域（时钟旁）里的图标 |
 | 任务栏文字 | taskbar widget | 直接画在任务栏里的“设备图标 + 百分比” |
 | 浮窗 | flyout | 点击托盘图标或任务栏文字后弹出的设备列表 |

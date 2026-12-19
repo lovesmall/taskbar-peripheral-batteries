@@ -1,9 +1,9 @@
 @echo off
-rem Builds dist\TaskbarLogiBattery-Setup-<version>.exe (needs Inno Setup 6).
+rem Builds dist\TaskbarPeripheralBatteries-Setup-<version>.exe (needs Inno Setup 6).
 setlocal
 set ROOT=%~dp0
 
-rem --skip-exe: reuse an already built (e.g. signed) TaskbarLogiBattery.exe.
+rem --skip-exe: reuse an already built (e.g. signed) TaskbarPeripheralBatteries.exe.
 if not "%~1"=="--skip-exe" (call "%ROOT%build.bat" || exit /b 1)
 
 set ISCC=
@@ -12,5 +12,5 @@ if not defined ISCC (
   echo Inno Setup 6 not found. Install it with: winget install JRSoftware.InnoSetup
   exit /b 1
 )
-%ISCC% /Q "%ROOT%installer\TaskbarLogiBattery.iss"
+%ISCC% /Q "%ROOT%installer\TaskbarPeripheralBatteries.iss"
 exit /b %errorlevel%

@@ -22,6 +22,7 @@ namespace TaskbarLogiBattery.Tests
             LanguageTests.All();
             DeviceIconTests.All();
             XInputTests.All();
+            RenameTests.All();
 
             Console.WriteLine();
             Console.WriteLine(passed + " passed, " + failed + " failed, 0 skipped");

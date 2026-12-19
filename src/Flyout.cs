@@ -36,7 +36,7 @@ namespace TaskbarLogiBattery
             TopMost = true;
             StartPosition = FormStartPosition.Manual;
             KeyPreview = true;
-            Text = "TaskbarLogiBattery";
+            Text = App.AppName;
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             slide.Tick += (o, e) => SlideStep();
         }
