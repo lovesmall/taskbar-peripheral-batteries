@@ -53,8 +53,9 @@ Name: "{autoprograms}\TaskbarLogiBattery"; Filename: "{app}\TaskbarLogiBattery.e
 [Registry]
 Root: HKCU; Subkey: "Software\TaskbarLogiBattery"; Flags: uninsdeletekey
 ; The app starts in the language picked for the installer (an existing choice is kept).
+; There is no Chinese installer: on a Chinese Windows nothing is stored, so the app follows Windows and shows Chinese.
 Root: HKCU; Subkey: "Software\TaskbarLogiBattery"; ValueType: dword; ValueName: "Language"; ValueData: 1; Languages: tr; Flags: createvalueifdoesntexist
-Root: HKCU; Subkey: "Software\TaskbarLogiBattery"; ValueType: dword; ValueName: "Language"; ValueData: 2; Languages: en; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\TaskbarLogiBattery"; ValueType: dword; ValueName: "Language"; ValueData: 2; Languages: en; Check: not ChineseWindows; Flags: createvalueifdoesntexist
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "TaskbarLogiBattery"; ValueData: """{app}\TaskbarLogiBattery.exe"" --autostart"; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
@@ -66,6 +67,12 @@ Filename: "{app}\TaskbarLogiBattery.exe"; Flags: nowait; Check: RestartAfterSile
 Filename: "{sys}\taskkill.exe"; Parameters: "/IM TaskbarLogiBattery.exe /F"; Flags: runhidden waituntilterminated; RunOnceId: "StopApp"
 
 [Code]
+{ Primary language of the Windows display language: $04 = Chinese. }
+function ChineseWindows: Boolean;
+begin
+  Result := (GetUILanguage and $3FF) = $04;
+end;
+
 function RestartAfterSilentUpdate: Boolean;
 begin
   Result := WizardSilent and (ExpandConstant('{param:RESTARTAPP|0}') = '1');

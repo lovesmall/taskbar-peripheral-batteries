@@ -168,7 +168,7 @@ namespace TaskbarLogiBattery
             cards.Clear();
 
             using (Font title = Theme.NewFont(Theme.TextFont, 14 * s, FontStyle.Bold))
-                TextRenderer.DrawText(g, L.T("Logitech devices", "Logitech cihazları"), title,
+                TextRenderer.DrawText(g, L.T("Logitech devices", "Logitech cihazları", "罗技设备"), title,
                     new Rectangle(Px(Margin0 + 4), 0, Width - Px(2 * Margin0), Px(Header0)), Theme.Text,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
@@ -189,10 +189,10 @@ namespace TaskbarLogiBattery
         {
             Icons.DrawGlyph(g, "", 32 * s, new RectangleF(r.X, r.Y + Px(14), r.Width, Px(44)), Theme.TertiaryText);
             using (Font f = Theme.NewFont(Theme.TextFont, 14 * s, FontStyle.Bold))
-                TextRenderer.DrawText(g, L.T("No Logitech device found", "Logitech cihazı bulunamadı"), f,
+                TextRenderer.DrawText(g, L.T("No Logitech device found", "Logitech cihazı bulunamadı", "未找到罗技设备"), f,
                     new Rectangle(r.X, r.Y + Px(64), r.Width, Px(24)), Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
             using (Font f = Theme.NewFont(Theme.TextFont, 12 * s))
-                TextRenderer.DrawText(g, L.T("Plug in the receiver and turn the device on.", "Alıcıyı tak ve cihazı aç."), f,
+                TextRenderer.DrawText(g, L.T("Plug in the receiver and turn the device on.", "Alıcıyı tak ve cihazı aç.", "请插上接收器并打开设备。"), f,
                     new Rectangle(r.X + Px(16), r.Y + Px(90), r.Width - Px(32), Px(40)), Theme.SecondaryText,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         }
@@ -264,17 +264,17 @@ namespace TaskbarLogiBattery
             if (!d.Connected)
             {
                 string ago = L.Ago(d.LastSeen);
-                return L.T("Not connected", "Bağlı değil") + (ago.Length > 0 ? " · " + L.T("seen ", "son görülme ") + ago : "");
+                return L.T("Not connected", "Bağlı değil", "未连接") + (ago.Length > 0 ? " · " + L.T("seen ", "son görülme ", "上次在线：") + ago : "");
             }
             string state = null;
             BatteryReading b = d.Battery;
-            if (b == null) state = L.T("Connected", "Bağlı");
-            else if (b.State == ChargeState.Charging) state = L.T("Charging", "Şarj oluyor");
-            else if (b.State == ChargeState.Full) state = L.T("Fully charged", "Tam şarjlı");
-            else if (b.State == ChargeState.Error) state = L.T("Charging problem", "Şarj sorunu");
-            else if (b.Percent <= LowThreshold()) state = L.T("Low battery", "Pil zayıf");
-            string link = d.Connection == "USB" ? L.T("Wired", "Kablolu") : d.Connection;
-            if (string.IsNullOrEmpty(link)) return state ?? L.T("Connected", "Bağlı");
+            if (b == null) state = L.T("Connected", "Bağlı", "已连接");
+            else if (b.State == ChargeState.Charging) state = L.T("Charging", "Şarj oluyor", "正在充电");
+            else if (b.State == ChargeState.Full) state = L.T("Fully charged", "Tam şarjlı", "已充满");
+            else if (b.State == ChargeState.Error) state = L.T("Charging problem", "Şarj sorunu", "充电异常");
+            else if (b.Percent <= LowThreshold()) state = L.T("Low battery", "Pil zayıf", "电量不足");
+            string link = d.Connection == "USB" ? L.T("Wired", "Kablolu", "有线") : d.Connection;
+            if (string.IsNullOrEmpty(link)) return state ?? L.T("Connected", "Bağlı", "已连接");
             return state == null ? link : link + " · " + state;
         }
 
@@ -285,7 +285,7 @@ namespace TaskbarLogiBattery
             using (var pen = new Pen(Theme.Divider)) g.DrawLine(pen, 0, r.Y, Width, r.Y);
 
             using (Font f = Theme.NewFont(Theme.TextFont, 12 * s))
-                TextRenderer.DrawText(g, L.T("Updated ", "Güncellendi: ") + L.Ago(updated), f,
+                TextRenderer.DrawText(g, L.T("Updated ", "Güncellendi: ", "更新：") + L.Ago(updated), f,
                     new Rectangle(Px(Margin0 + 4), r.Y, Width / 2, r.Height), Theme.SecondaryText,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
 

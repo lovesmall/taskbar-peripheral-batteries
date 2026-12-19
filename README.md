@@ -67,7 +67,7 @@ If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and past
   test notification
 - *Check every*: 30 seconds to 5 minutes (devices also report changes on their own, see below)
 - *Devices*: rename, hide, show on the tray icon, forget a device that is no longer used
-- *Language / Dil*, *Start with Windows*, *Refresh now*, *Updates*, diagnostic log
+- *Language / Dil* (English, Türkçe, 简体中文, or the Windows language), *Start with Windows*, *Refresh now*, *Updates*, diagnostic log
 
 **Icon styles** (dark and light taskbar)
 
@@ -126,6 +126,7 @@ No .NET SDK needed; the C# compiler that ships with Windows is used.
 ```bat
 build.bat            :: TaskbarLogiBattery.exe
 build-installer.bat  :: dist\TaskbarLogiBattery-Setup-x.y.z.exe (needs Inno Setup 6)
+test.bat             :: builds Tests.exe from src\*.cs and tests\*.cs and runs it
 ```
 
 `TaskbarLogiBattery.exe --dev` runs a second copy next to the installed one, with its own settings
