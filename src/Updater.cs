@@ -12,7 +12,8 @@ namespace TaskbarLogiBattery
     // Checks GitHub Releases for a newer version and installs it silently in the background.
     class Updater
     {
-        public const string Repo = "batuhanbecel/TaskbarLogiBattery";
+        // This fork's releases. Pointing at the upstream project would let its next release replace this build.
+        public const string Repo = "lovesmall/taskbar-peripheral-batteries";
 
         // Handled by the installer: run without UI and start TaskbarLogiBattery again when done.
         const string SilentArgs = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RESTARTAPP=1";

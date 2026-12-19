@@ -181,25 +181,25 @@ namespace TaskbarLogiBattery
             switch (e)
             {
                 case Event.Connected:
-                    title = L.T(name + " connected", name + " bağlandı");
-                    text = b == null ? "" : b.State == ChargeState.Charging ? L.T("Charging · ", "Şarj oluyor · ") + pct
-                         : L.T("Battery: ", "Pil: ") + pct;
+                    title = L.T(name + " connected", name + " bağlandı", name + " 已连接");
+                    text = b == null ? "" : b.State == ChargeState.Charging ? L.T("Charging · ", "Şarj oluyor · ", "正在充电 · ") + pct
+                         : L.T("Battery: ", "Pil: ", "电量：") + pct;
                     break;
                 case Event.Disconnected:
-                    title = L.T(name + " disconnected", name + " bağlantısı kesildi");
-                    text = b == null ? "" : L.T("Last battery level: ", "Son pil seviyesi: ") + pct;
+                    title = L.T(name + " disconnected", name + " bağlantısı kesildi", name + " 已断开");
+                    text = b == null ? "" : L.T("Last battery level: ", "Son pil seviyesi: ", "最后电量：") + pct;
                     break;
                 case Event.Low:
-                    title = L.T(name + " battery is low", name + " pili azaldı");
-                    text = L.T(pct + " left. Time to charge it.", pct + " kaldı. Şarj etme zamanı.");
+                    title = L.T(name + " battery is low", name + " pili azaldı", name + " 电量不足");
+                    text = L.T(pct + " left. Time to charge it.", pct + " kaldı. Şarj etme zamanı.", "还剩 " + pct + "，该充电了。");
                     break;
                 case Event.Critical:
-                    title = L.T(name + " battery is almost empty", name + " pili bitmek üzere");
-                    text = L.T("Only " + pct + " left. Charge it now.", "Yalnızca " + pct + " kaldı. Hemen şarj et.");
+                    title = L.T(name + " battery is almost empty", name + " pili bitmek üzere", name + " 电量即将耗尽");
+                    text = L.T("Only " + pct + " left. Charge it now.", "Yalnızca " + pct + " kaldı. Hemen şarj et.", "只剩 " + pct + "，请马上充电。");
                     break;
                 default:
-                    title = L.T(name + " is fully charged", name + " tamamen şarj oldu");
-                    text = L.T("You can unplug the charger.", "Şarj kablosunu çıkarabilirsin.");
+                    title = L.T(name + " is fully charged", name + " tamamen şarj oldu", name + " 已充满");
+                    text = L.T("You can unplug the charger.", "Şarj kablosunu çıkarabilirsin.", "可以拔掉充电线了。");
                     break;
             }
             Log.Write("notify: " + title + " / " + text);
@@ -280,18 +280,18 @@ namespace TaskbarLogiBattery
 
         string Tooltip(List<LogiDevice> list)
         {
-            if (list.Count == 0) return L.T("No Logitech device found", "Logitech cihazı bulunamadı");
+            if (list.Count == 0) return L.T("No device found", "Cihaz bulunamadı", "未找到设备");
             var lines = new List<string>();
             foreach (LogiDevice d in list)
             {
                 string line = NameOf(d) + ": ";
-                if (!d.Connected) line += L.T("not connected", "bağlı değil");
+                if (!d.Connected) line += L.T("not connected", "bağlı değil", "未连接");
                 else if (d.Battery == null) line += "?";
                 else
                 {
                     line += L.Pct(d.Battery.Percent);
-                    if (d.Battery.State == ChargeState.Charging) line += L.T(", charging", ", şarj oluyor");
-                    else if (d.Battery.State == ChargeState.Full) line += L.T(", full", ", dolu");
+                    if (d.Battery.State == ChargeState.Charging) line += L.T(", charging", ", şarj oluyor", "，正在充电");
+                    else if (d.Battery.State == ChargeState.Full) line += L.T(", full", ", dolu", "，已充满");
                 }
                 lines.Add(line);
             }
@@ -445,45 +445,45 @@ namespace TaskbarLogiBattery
         {
             List<LogiDevice> visible = VisibleDevices;
 
-            var updateItem = new ToolStripMenuItem(L.T("Install update ", "Güncellemeyi yükle: ") + updater.LatestText, null, (s, e) => InstallUpdate());
+            var updateItem = new ToolStripMenuItem(L.T("Install update ", "Güncellemeyi yükle: ", "安装更新 ") + updater.LatestText, null, (s, e) => InstallUpdate());
             updateItem.Font = new Font(updateItem.Font, FontStyle.Bold);
             updateItem.Visible = updater.UpdateAvailable;
 
-            var icon = new ToolStripMenuItem(L.T("Tray icon", "Simge"));
-            icon.DropDownItems.Add(Choice(L.T("Lowest battery (automatic)", "En düşük pil (otomatik)"), settings.TrayDevice == "", () => settings.TrayDevice = ""));
+            var icon = new ToolStripMenuItem(L.T("Tray icon", "Simge", "托盘图标"));
+            icon.DropDownItems.Add(Choice(L.T("Lowest battery (automatic)", "En düşük pil (otomatik)", "电量最低的设备（自动）"), settings.TrayDevice == "", () => settings.TrayDevice = ""));
             foreach (LogiDevice d in visible)
             {
                 string id = d.Id;
                 icon.DropDownItems.Add(Choice(NameOf(d), settings.TrayDevice == id, () => settings.TrayDevice = id));
             }
             icon.DropDownItems.Add(new ToolStripSeparator());
-            icon.DropDownItems.Add(Choice(L.T("Battery", "Pil simgesi"), settings.IconStyle == 0, () => settings.IconStyle = 0));
-            icon.DropDownItems.Add(Choice(L.T("Percentage", "Yüzde"), settings.IconStyle == 1, () => settings.IconStyle = 1));
-            icon.DropDownItems.Add(Choice(L.T("Device and bar", "Cihaz ve çubuk"), settings.IconStyle == 2, () => settings.IconStyle = 2));
+            icon.DropDownItems.Add(Choice(L.T("Battery", "Pil simgesi", "电池"), settings.IconStyle == 0, () => settings.IconStyle = 0));
+            icon.DropDownItems.Add(Choice(L.T("Percentage", "Yüzde", "百分比"), settings.IconStyle == 1, () => settings.IconStyle = 1));
+            icon.DropDownItems.Add(Choice(L.T("Device", "Cihaz", "设备"), settings.IconStyle == 2, () => settings.IconStyle = 2));
             icon.DropDownItems.Add(new ToolStripSeparator());
-            icon.DropDownItems.Add(Toggle(L.T("One icon per device", "Her cihaz için ayrı simge"), settings.PerDeviceIcons, v => settings.PerDeviceIcons = v));
+            icon.DropDownItems.Add(Toggle(L.T("One icon per device", "Her cihaz için ayrı simge", "每个设备单独一个图标"), settings.PerDeviceIcons, v => settings.PerDeviceIcons = v));
 
-            var notify = new ToolStripMenuItem(L.T("Notifications", "Bildirimler"));
-            notify.DropDownItems.Add(Toggle(L.T("When a device connects", "Cihaz bağlandığında"), settings.NotifyConnect, v => settings.NotifyConnect = v));
-            notify.DropDownItems.Add(Toggle(L.T("When a device disconnects", "Bağlantı koptuğunda"), settings.NotifyDisconnect, v => settings.NotifyDisconnect = v));
-            notify.DropDownItems.Add(Toggle(L.T("When the battery is low", "Pil azaldığında"), settings.NotifyLow, v => settings.NotifyLow = v));
-            notify.DropDownItems.Add(Toggle(L.T("When fully charged", "Tamamen şarj olduğunda"), settings.NotifyFull, v => settings.NotifyFull = v));
+            var notify = new ToolStripMenuItem(L.T("Notifications", "Bildirimler", "通知"));
+            notify.DropDownItems.Add(Toggle(L.T("When a device connects", "Cihaz bağlandığında", "设备连接时"), settings.NotifyConnect, v => settings.NotifyConnect = v));
+            notify.DropDownItems.Add(Toggle(L.T("When a device disconnects", "Bağlantı koptuğunda", "设备断开时"), settings.NotifyDisconnect, v => settings.NotifyDisconnect = v));
+            notify.DropDownItems.Add(Toggle(L.T("When the battery is low", "Pil azaldığında", "电量不足时"), settings.NotifyLow, v => settings.NotifyLow = v));
+            notify.DropDownItems.Add(Toggle(L.T("When fully charged", "Tamamen şarj olduğunda", "充满电时"), settings.NotifyFull, v => settings.NotifyFull = v));
             notify.DropDownItems.Add(new ToolStripSeparator());
-            var threshold = new ToolStripMenuItem(L.T("Low battery level", "Düşük pil seviyesi"));
+            var threshold = new ToolStripMenuItem(L.T("Low battery level", "Düşük pil seviyesi", "低电量阈值"));
             foreach (int t in new[] { 5, 10, 15, 20, 25, 30 })
             {
                 int v = t;
                 threshold.DropDownItems.Add(Choice(L.Pct(t), settings.LowThreshold == t, () => settings.LowThreshold = v));
             }
             notify.DropDownItems.Add(threshold);
-            notify.DropDownItems.Add(new ToolStripMenuItem(L.T("Send a test notification", "Test bildirimi gönder"), null, (s, e) => TestNotification()));
+            notify.DropDownItems.Add(new ToolStripMenuItem(L.T("Send a test notification", "Test bildirimi gönder", "发送测试通知"), null, (s, e) => TestNotification()));
             KeepOpen(notify);
 
-            var rate = new ToolStripMenuItem(L.T("Check every", "Denetleme sıklığı"));
+            var rate = new ToolStripMenuItem(L.T("Check every", "Denetleme sıklığı", "检查间隔"));
             foreach (int sec in new[] { 30, 60, 120, 300 })
             {
                 int v = sec;
-                string text = sec < 60 ? L.T(sec + " seconds", sec + " saniye") : L.T(sec / 60 + (sec == 60 ? " minute" : " minutes"), sec / 60 + " dakika");
+                string text = sec < 60 ? L.T(sec + " seconds", sec + " saniye", sec + " 秒") : L.T(sec / 60 + (sec == 60 ? " minute" : " minutes"), sec / 60 + " dakika", sec / 60 + " 分钟");
                 rate.DropDownItems.Add(Choice(text, settings.PollSeconds == sec, () =>
                 {
                     settings.PollSeconds = v;
@@ -491,40 +491,41 @@ namespace TaskbarLogiBattery
                 }));
             }
 
-            var devs = new ToolStripMenuItem(L.T("Devices", "Cihazlar"));
+            var devs = new ToolStripMenuItem(L.T("Devices", "Cihazlar", "设备"));
             foreach (LogiDevice d in devices)
             {
                 LogiDevice dev = d;
-                var item = new ToolStripMenuItem(NameOf(d) + (settings.IsHidden(d.Id) ? L.T(" (hidden)", " (gizli)") : ""));
+                var item = new ToolStripMenuItem(NameOf(d) + (settings.IsHidden(d.Id) ? L.T(" (hidden)", " (gizli)", "（已隐藏）") : ""));
                 FillDeviceMenu(item.DropDownItems, dev);
                 devs.DropDownItems.Add(item);
             }
-            if (devices.Count == 0) devs.DropDownItems.Add(new ToolStripMenuItem(L.T("No devices yet", "Henüz cihaz yok")) { Enabled = false });
+            if (devices.Count == 0) devs.DropDownItems.Add(new ToolStripMenuItem(L.T("No devices yet", "Henüz cihaz yok", "还没有设备")) { Enabled = false });
 
-            var language = new ToolStripMenuItem(L.T("Language / Dil", "Dil / Language"));
-            language.DropDownItems.Add(Choice(L.T("Windows language", "Windows dili"), settings.Language == 0, () => SetLanguage(0)));
+            var language = new ToolStripMenuItem(L.T("Language / Dil", "Dil / Language", "语言 / Language"));
+            language.DropDownItems.Add(Choice(L.T("Windows language", "Windows dili", "Windows 语言"), settings.Language == 0, () => SetLanguage(0)));
             language.DropDownItems.Add(Choice("Türkçe", settings.Language == 1, () => SetLanguage(1)));
             language.DropDownItems.Add(Choice("English", settings.Language == 2, () => SetLanguage(2)));
+            language.DropDownItems.Add(Choice("简体中文", settings.Language == 3, () => SetLanguage(3)));
 
-            var about = new ToolStripMenuItem(L.T("Updates", "Güncellemeler"));
+            var about = new ToolStripMenuItem(L.T("Updates", "Güncellemeler", "更新"));
             about.DropDownItems.Add(new ToolStripMenuItem(AppName + " " + Updater.CurrentText) { Enabled = false });
-            about.DropDownItems.Add(Toggle(L.T("Check automatically", "Otomatik denetle"), settings.CheckUpdates, v => settings.CheckUpdates = v));
-            about.DropDownItems.Add(Toggle(L.T("Install automatically in the background", "Arka planda otomatik yükle"), settings.AutoInstallUpdates, v => settings.AutoInstallUpdates = v));
-            about.DropDownItems.Add(new ToolStripMenuItem(L.T("Check now", "Şimdi denetle"), null, (s, e) => ScheduleUpdateCheck(true)));
-            about.DropDownItems.Add(new ToolStripMenuItem(L.T("Open GitHub page", "GitHub sayfasını aç"), null, (s, e) => Open("https://github.com/" + Updater.Repo)));
+            about.DropDownItems.Add(Toggle(L.T("Check automatically", "Otomatik denetle", "自动检查"), settings.CheckUpdates, v => settings.CheckUpdates = v));
+            about.DropDownItems.Add(Toggle(L.T("Install automatically in the background", "Arka planda otomatik yükle", "在后台自动安装"), settings.AutoInstallUpdates, v => settings.AutoInstallUpdates = v));
+            about.DropDownItems.Add(new ToolStripMenuItem(L.T("Check now", "Şimdi denetle", "立即检查"), null, (s, e) => ScheduleUpdateCheck(true)));
+            about.DropDownItems.Add(new ToolStripMenuItem(L.T("Open GitHub page", "GitHub sayfasını aç", "打开 GitHub 页面"), null, (s, e) => Open("https://github.com/" + Updater.Repo)));
             about.DropDownItems.Add(new ToolStripSeparator());
-            about.DropDownItems.Add(Toggle(L.T("Diagnostic log", "Tanılama günlüğü"), settings.DebugLog, v => { settings.DebugLog = v; Log.Enabled = v; }));
-            about.DropDownItems.Add(new ToolStripMenuItem(L.T("Open log file", "Günlük dosyasını aç"), null, (s, e) => Open(Log.FilePath)) { Enabled = System.IO.File.Exists(Log.FilePath) });
+            about.DropDownItems.Add(Toggle(L.T("Diagnostic log", "Tanılama günlüğü", "诊断日志"), settings.DebugLog, v => { settings.DebugLog = v; Log.Enabled = v; }));
+            about.DropDownItems.Add(new ToolStripMenuItem(L.T("Open log file", "Günlük dosyasını aç", "打开日志文件"), null, (s, e) => Open(Log.FilePath)) { Enabled = System.IO.File.Exists(Log.FilePath) });
 
             menu.Items.Add(updateItem);
-            var bar = new ToolStripMenuItem(L.T("Taskbar", "Görev çubuğu"));
-            bar.DropDownItems.Add(Toggle(L.T("Show devices in the taskbar", "Cihazları görev çubuğunda göster"), settings.ShowWidget, v => settings.ShowWidget = v));
-            bar.DropDownItems.Add(Toggle(L.T("Show the tray icon too", "Bildirim alanı simgesini de göster"), settings.ShowTrayIcon || !settings.ShowWidget, v => settings.ShowTrayIcon = v));
+            var bar = new ToolStripMenuItem(L.T("Taskbar", "Görev çubuğu", "任务栏"));
+            bar.DropDownItems.Add(Toggle(L.T("Show devices in the taskbar", "Cihazları görev çubuğunda göster", "在任务栏显示设备"), settings.ShowWidget, v => settings.ShowWidget = v));
+            bar.DropDownItems.Add(Toggle(L.T("Show the tray icon too", "Bildirim alanı simgesini de göster", "同时显示托盘图标"), settings.ShowTrayIcon || !settings.ShowWidget, v => settings.ShowTrayIcon = v));
             bar.DropDownItems.Add(new ToolStripSeparator());
-            bar.DropDownItems.Add(Choice(L.T("Next to the clock (right)", "Saatin yanında (sağ)"), settings.WidgetAnchor == 0, () => { settings.WidgetAnchor = 0; settings.WidgetOffset = 8; }));
-            bar.DropDownItems.Add(Choice(L.T("Left edge of the taskbar", "Görev çubuğunun solunda"), settings.WidgetAnchor == 1, () => { settings.WidgetAnchor = 1; settings.WidgetOffset = 8; }));
+            bar.DropDownItems.Add(Choice(L.T("Next to the clock (right)", "Saatin yanında (sağ)", "时钟旁边（右侧）"), settings.WidgetAnchor == 0, () => { settings.WidgetAnchor = 0; settings.WidgetOffset = 8; }));
+            bar.DropDownItems.Add(Choice(L.T("Left edge of the taskbar", "Görev çubuğunun solunda", "任务栏最左侧"), settings.WidgetAnchor == 1, () => { settings.WidgetAnchor = 1; settings.WidgetOffset = 8; }));
             bar.DropDownItems.Add(new ToolStripSeparator());
-            bar.DropDownItems.Add(new ToolStripMenuItem(L.T("Tip: drag it to fine-tune the position", "İpucu: konumu ince ayarlamak için sürükle")) { Enabled = false });
+            bar.DropDownItems.Add(new ToolStripMenuItem(L.T("Tip: drag it to fine-tune the position", "İpucu: konumu ince ayarlamak için sürükle", "提示：拖动可以微调位置")) { Enabled = false });
             icon.Enabled = !settings.ShowWidget || settings.ShowTrayIcon;
 
             menu.Items.Add(bar);
@@ -534,20 +535,20 @@ namespace TaskbarLogiBattery
             menu.Items.Add(devs);
             menu.Items.Add(language);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(Toggle(L.T("Start with Windows", "Windows ile başlat"), Autostart.IsEnabled(), v => Autostart.Set(v)));
-            menu.Items.Add(new ToolStripMenuItem(L.T("Refresh now", "Şimdi yenile"), null, (s, e) => manager.RefreshNow()));
+            menu.Items.Add(Toggle(L.T("Start with Windows", "Windows ile başlat", "开机自动启动"), Autostart.IsEnabled(), v => Autostart.Set(v)));
+            menu.Items.Add(new ToolStripMenuItem(L.T("Refresh now", "Şimdi yenile", "立即刷新"), null, (s, e) => manager.RefreshNow()));
             menu.Items.Add(about);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(new ToolStripMenuItem(L.T("Exit", "Çıkış"), null, (s, e) => Close()));
+            menu.Items.Add(new ToolStripMenuItem(L.T("Exit", "Çıkış", "退出"), null, (s, e) => Close()));
         }
 
         void FillDeviceMenu(ToolStripItemCollection items, LogiDevice d)
         {
             string id = d.Id;
-            items.Add(new ToolStripMenuItem(L.T("Rename…", "Yeniden adlandır…"), null, (s, e) => Rename(d)));
-            items.Add(Toggle(L.T("Show on the tray icon", "Simgede göster"), settings.TrayDevice == id, v => settings.TrayDevice = v ? id : ""));
-            items.Add(Toggle(L.T("Hide", "Gizle"), settings.IsHidden(id), v => settings.SetHidden(id, v)));
-            items.Add(new ToolStripMenuItem(L.T("Forget", "Unut"), null, (s, e) => manager.Forget(id)) { Enabled = !d.Connected });
+            items.Add(new ToolStripMenuItem(L.T("Rename…", "Yeniden adlandır…", "重命名…"), null, (s, e) => Rename(d)));
+            items.Add(Toggle(L.T("Show on the tray icon", "Simgede göster", "显示在托盘图标上"), settings.TrayDevice == id, v => settings.TrayDevice = v ? id : ""));
+            items.Add(Toggle(L.T("Hide", "Gizle", "隐藏"), settings.IsHidden(id), v => settings.SetHidden(id, v)));
+            items.Add(new ToolStripMenuItem(L.T("Forget", "Unut", "忘记此设备"), null, (s, e) => manager.Forget(id)) { Enabled = !d.Connected });
         }
 
         void ShowDeviceMenu(LogiDevice d, Point at)
@@ -566,8 +567,8 @@ namespace TaskbarLogiBattery
         {
             flyout.CloseFlyout();
             string current = Settings.Alias(d.Id) ?? d.Name;
-            string name = InputBox.Ask(L.T("Rename device", "Cihazı yeniden adlandır"),
-                L.T("New name for " + d.Name + " (leave empty for the original):", d.Name + " için yeni ad (orijinal ad için boş bırak):"), current);
+            string name = InputBox.Ask(L.T("Rename device", "Cihazı yeniden adlandır", "重命名设备"),
+                L.T("New name for " + d.Name + " (leave empty for the original):", d.Name + " için yeni ad (orijinal ad için boş bırak):", "给 " + d.Name + " 起个新名字（留空则恢复原名）："), current);
             if (name == null) return;
             Settings.SetAlias(d.Id, name == d.Name ? null : name);
             ApplySettings();
@@ -657,13 +658,13 @@ namespace TaskbarLogiBattery
             {
                 bool ok = updater.Check();
                 if (!ok) nextUpdateCheck = DateTime.UtcNow.AddHours(1);
-                string error = ok ? null : L.T("Could not reach GitHub.", "GitHub'a ulaşılamadı.");
+                string error = ok ? null : L.T("Could not reach GitHub.", "GitHub'a ulaşılamadı.", "无法连接 GitHub。");
                 if (ok && updater.UpdateAvailable && (manual || settings.AutoInstallUpdates))
                     error = DownloadUpdate();
                 updateBusy = 0;
                 if (!manual || (error == null && updater.UpdateAvailable)) return;
                 BeginInvokeSafe(() => MessageBox.Show(
-                    error ?? L.T("You are up to date (", "Güncelsin (") + Updater.CurrentText + ").",
+                    error ?? L.T("You are up to date (" + Updater.CurrentText + ").", "Güncelsin (" + Updater.CurrentText + ").", "已是最新版本（" + Updater.CurrentText + "）。"),
                     AppName, MessageBoxButtons.OK, error != null ? MessageBoxIcon.Warning : MessageBoxIcon.Information));
             });
         }
@@ -688,7 +689,7 @@ namespace TaskbarLogiBattery
             }
             catch (Exception ex)
             {
-                return L.T("The update could not be downloaded: ", "Güncelleme indirilemedi: ") + ex.Message;
+                return L.T("The update could not be downloaded: ", "Güncelleme indirilemedi: ", "更新下载失败：") + ex.Message;
             }
         }
 

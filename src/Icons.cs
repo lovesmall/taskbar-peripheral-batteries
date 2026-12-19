@@ -88,6 +88,8 @@ namespace TaskbarLogiBattery
 
     // Draws the tray icons. The battery follows the Windows 11 taskbar battery (Fluent "MobBattery" glyph
     // outline), with a fill measured to the pixel and a red fill when low.
+    // The device style is drawn by DeviceIcon for mice, keyboards and gamepads; other kinds get their glyph
+    // with a small bar underneath.
     static class Icons
     {
         const string BatteryOutline = "", ChargingBase = "", Bolt = "";
@@ -97,6 +99,15 @@ namespace TaskbarLogiBattery
         // percent < 0: unknown / nothing connected.
         public static Icon Tray(int size, Style style, int percent, ChargeState state, bool low, DeviceKind kind)
         {
+            // Mice, keyboards and gamepads have a silhouette that fills up with the charge.
+            DeviceIcon.Shape shape = DeviceIcon.ShapeOf(kind);
+            if (style == Style.Device && shape != DeviceIcon.Shape.None)
+            {
+                Color outline = percent < 0 ? Color.FromArgb(0x80, Theme.TrayForeground) : Theme.TrayForeground;
+                using (Bitmap filled = DeviceIcon.Draw(size, shape, percent, outline, FillColor(low, state)))
+                    return ToIcon(filled);
+            }
+
             using (var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb))
             {
                 using (Graphics g = Graphics.FromImage(bmp))
@@ -105,13 +116,19 @@ namespace TaskbarLogiBattery
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     g.TextRenderingHint = TextRenderingHint.AntiAlias;
                     Color fg = Theme.TrayForeground;
-                    Color fill = low && state == ChargeState.Discharging ? Theme.TrayCritical : fg;
+                    Color fill = FillColor(low, state);
                     if (style == Style.Percent && percent >= 0) DrawPercent(g, size, percent, fill, state);
                     else if (style == Style.Device) DrawDevice(g, size, kind, percent, fill, fg);
                     else DrawBattery(g, size, percent, state, fill, fg);
                 }
                 return ToIcon(bmp);
             }
+        }
+
+        // Red while a low battery is draining, otherwise the taskbar's foreground.
+        static Color FillColor(bool low, ChargeState state)
+        {
+            return low && state == ChargeState.Discharging ? Theme.TrayCritical : Theme.TrayForeground;
         }
 
         // Large icon for notifications: the device glyph on an accent-coloured disc.

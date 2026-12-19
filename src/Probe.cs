@@ -5,7 +5,7 @@ using System.Threading;
 
 namespace TaskbarLogiBattery
 {
-    // "TaskbarLogiBattery.exe --probe": lists the Logitech HID interfaces and what the app reads from them,
+    // "TaskbarLogiBattery.exe --probe": lists the Logitech HID interfaces, the XInput slots and what the app reads from them,
     // and with --raw the HID++ / Centurion traffic too. Meant to be pasted into a GitHub issue.
     static class Probe
     {
@@ -18,6 +18,12 @@ namespace TaskbarLogiBattery
             Console.WriteLine();
             foreach (HidInfo h in Hid.Enumerate(0x046D).OrderBy(h => h.InterfaceKey))
                 Console.WriteLine("  " + h);
+            Console.WriteLine();
+            for (int slot = 0; slot < XInput.Slots; slot++)
+            {
+                XInput.Battery? b = XInput.Read(slot);
+                Console.WriteLine("  XInput slot " + (slot + 1) + ": " + (b == null ? "XInput is not available" : XInput.Describe(b.Value)));
+            }
             Console.WriteLine();
 
             bool raw = Environment.GetCommandLineArgs().Contains("--raw");

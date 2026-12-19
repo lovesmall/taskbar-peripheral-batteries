@@ -24,10 +24,10 @@ namespace TaskbarLogiBattery
 
         public int LowThreshold = 20;   // %
         public int PollSeconds = 60;
-        public int IconStyle = 0;       // 0 = battery, 1 = percentage, 2 = device + bar
+        public int IconStyle = 0;       // 0 = battery, 1 = percentage, 2 = device (see DeviceIcon)
         public int WidgetAnchor = 0;    // 0 = next to the tray, 1 = left edge of the taskbar
         public int WidgetOffset = 8;    // gap to the anchor edge, physical px
-        public int Language = 0;        // 0 = Windows language, 1 = Turkish, 2 = English
+        public int Language = 0;        // 0 = Windows language, 1 = Turkish, 2 = English, 3 = Simplified Chinese
 
         public string TrayDevice = "";  // device id shown by the single icon; "" = the lowest battery
         public string Hidden = "";      // ids of hidden devices, separated by ';'
@@ -102,39 +102,69 @@ namespace TaskbarLogiBattery
         }
     }
 
-    // UI language: 0 = follow Windows (Turkish on Turkish systems, English elsewhere), 1 = Turkish, 2 = English.
+    // UI language: 0 = follow Windows (Turkish or Chinese on such systems, English elsewhere), 1 = Turkish,
+    // 2 = English, 3 = Simplified Chinese.
     static class L
     {
-        static readonly bool SystemTurkish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
-        static bool turkish = SystemTurkish;
+        public enum Lang { English, Turkish, Chinese }
 
-        public static bool Turkish { get { return turkish; } }
+        static readonly Lang SystemLang = FromCulture(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        static Lang current = SystemLang;
+
+        public static Lang Current { get { return current; } }
 
         public static void Apply(int language)
         {
-            turkish = language == 1 || (language == 0 && SystemTurkish);
+            current = Resolve(language, SystemLang);
         }
 
-        public static string T(string english, string turkishText)
+        // The language for a stored setting; an unknown value follows Windows like 0 does.
+        public static Lang Resolve(int language, Lang system)
         {
-            return turkish ? turkishText : english;
+            switch (language)
+            {
+                case 1: return Lang.Turkish;
+                case 2: return Lang.English;
+                case 3: return Lang.Chinese;
+                default: return system;
+            }
         }
 
-        // "%85" in Turkish, "85%" in English.
+        // "zh" covers every Chinese locale; Traditional Chinese systems get Simplified rather than English.
+        public static Lang FromCulture(string twoLetterIsoName)
+        {
+            switch ((twoLetterIsoName ?? "").ToLowerInvariant())
+            {
+                case "tr": return Lang.Turkish;
+                case "zh": return Lang.Chinese;
+                default: return Lang.English;
+            }
+        }
+
+        public static string T(string english, string turkish, string chinese)
+        {
+            return current == Lang.Turkish ? turkish : current == Lang.Chinese ? chinese : english;
+        }
+
+        // "%85" in Turkish, "85%" in English and Chinese.
         public static string Pct(int value)
         {
-            return turkish ? "%" + value : value + "%";
+            return current == Lang.Turkish ? "%" + value : value + "%";
         }
 
         public static string Ago(DateTime utc)
         {
             if (utc == DateTime.MinValue) return "";
-            TimeSpan t = DateTime.UtcNow - utc;
-            if (t.TotalMinutes < 1) return T("just now", "az önce");
-            if (t.TotalMinutes < 60) return T((int)t.TotalMinutes + " min ago", (int)t.TotalMinutes + " dk önce");
-            if (t.TotalHours < 24) return T((int)t.TotalHours + " h ago", (int)t.TotalHours + " sa önce");
-            if (t.TotalDays < 2) return T("yesterday", "dün");
-            return T((int)t.TotalDays + " days ago", (int)t.TotalDays + " gün önce");
+            return Ago(DateTime.UtcNow - utc);
+        }
+
+        public static string Ago(TimeSpan t)
+        {
+            if (t.TotalMinutes < 1) return T("just now", "az önce", "刚刚");
+            if (t.TotalMinutes < 60) return T((int)t.TotalMinutes + " min ago", (int)t.TotalMinutes + " dk önce", (int)t.TotalMinutes + " 分钟前");
+            if (t.TotalHours < 24) return T((int)t.TotalHours + " h ago", (int)t.TotalHours + " sa önce", (int)t.TotalHours + " 小时前");
+            if (t.TotalDays < 2) return T("yesterday", "dün", "昨天");
+            return T((int)t.TotalDays + " days ago", (int)t.TotalDays + " gün önce", (int)t.TotalDays + " 天前");
         }
     }
 }

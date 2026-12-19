@@ -8,18 +8,19 @@ using Microsoft.Win32;
 
 namespace TaskbarLogiBattery
 {
-    // Finds Logitech devices, keeps their battery and connection state current and reports changes.
+    // Finds Logitech devices and Xbox controllers, keeps their battery and connection state current and reports changes.
     // All device I/O runs on one worker thread; HID reader threads only post work to it.
     class DeviceManager : IDisposable
     {
         const ushort Logitech = 0x046D;
         static readonly TimeSpan OfflineRetry = TimeSpan.FromSeconds(20);
         static readonly TimeSpan FailureRetry = TimeSpan.FromSeconds(4);
-        static readonly TimeSpan DisconnectGrace = TimeSpan.FromSeconds(8);   // cable <-> wireless hand-over, short drop-outs
 
         public event Action<List<LogiDevice>> Changed;   // raised on the worker thread
 
         public TimeSpan PollInterval = TimeSpan.FromSeconds(60);
+        public TimeSpan DisconnectGrace = TimeSpan.FromSeconds(8);   // cable <-> wireless hand-over, short drop-outs
+        public Func<int, XInput.Battery?> ReadGamepad = XInput.Read;  // battery of an XInput slot; replaced in tests
         public string RegistryKey;                        // known devices are remembered here
 
         readonly BlockingCollection<Action> work = new BlockingCollection<Action>();
@@ -232,6 +233,12 @@ namespace TaskbarLogiBattery
 
         void Rescan()
         {
+            // Xbox controllers are not found through HID: their four XInput slots are always there, and a
+            // device change is a good moment to look at them again.
+            Endpoint pads;
+            if (!endpoints.TryGetValue(XInputPads.Key, out pads)) endpoints[XInputPads.Key] = pads = new XInputPads(this);
+            foreach (Source s in pads.Sources) s.NextCheck = DateTime.UtcNow;
+
             List<HidInfo> infos;
             try { infos = Hid.Enumerate(Logitech); }
             catch (Exception ex) { Log.Write("enumerate: " + ex.Message); return; }
@@ -240,7 +247,7 @@ namespace TaskbarLogiBattery
             foreach (string key in endpoints.Keys.ToList())
             {
                 Endpoint e = endpoints[key];
-                if (groups.ContainsKey(key) && !e.IsClosed) continue;
+                if (key == XInputPads.Key || (groups.ContainsKey(key) && !e.IsClosed)) continue;
                 Log.Write("removed: " + e);
                 e.Dispose();
                 endpoints.Remove(key);
@@ -724,6 +731,64 @@ namespace TaskbarLogiBattery
             public override bool Init() { return true; }
             public override BatteryReading Read() { return Ep.ReadBattery(); }
             public override string ToString() { return DeviceId; }
+        }
+
+        // --- XInput (Xbox controllers on the Xbox Wireless Adapter) ---
+
+        class XInputPads : Endpoint
+        {
+            public const string Key = "xinput";
+
+            public XInputPads(DeviceManager owner)
+            {
+                for (int slot = 0; slot < XInput.Slots; slot++) Sources.Add(new XInputSource(owner, this, slot));
+            }
+
+            public override bool IsClosed { get { return false; } }
+            public override void Dispose() { }
+            public override string ToString() { return "XInput"; }
+        }
+
+        // One XInput slot. XInput has no serial number or model, so a controller is known by its slot.
+        class XInputSource : Source
+        {
+            readonly DeviceManager owner;
+            readonly int slot;
+            bool unavailable;
+            string last;
+
+            public XInputSource(DeviceManager owner, Endpoint endpoint, int slot)
+            {
+                this.owner = owner;
+                this.slot = slot;
+                Endpoint = endpoint;
+                DeviceId = "x" + (slot + 1);
+                Name = slot == 0 ? "Xbox Controller" : "Xbox Controller " + (slot + 1);
+                Kind = DeviceKind.Gamepad;
+                Connection = "Xbox Wireless";
+            }
+
+            public override bool Init() { return !unavailable; }
+
+            public override BatteryReading Read()
+            {
+                XInput.Battery? b = owner.ReadGamepad(slot);
+                if (b == null)
+                {
+                    unavailable = true;   // no XInput on this system: stop asking
+                    Ready = false;
+                    Log.Write(this + ": XInput is not available");
+                    return null;
+                }
+                string now = XInput.Describe(b.Value);
+                if (now != last) Log.Write(this + ": " + now);
+                last = now;
+                BatteryReading reading = XInput.ToReading(b.Value);
+                if (reading == null) HardOffline = true;   // no controller, on a cable, or a battery XInput cannot read
+                return reading;
+            }
+
+            public override string ToString() { return "XInput slot " + (slot + 1); }
         }
 
         // A cabled device learned its wireless pid: from now on it is the same device as on the receiver.

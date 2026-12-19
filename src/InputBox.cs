@@ -37,8 +37,8 @@ namespace TaskbarLogiBattery
             box.SetBounds(S(24), S(64), ClientSize.Width - S(48), S(30));
             Controls.Add(box);
 
-            ok = new FluentButton(L.T("Save", "Kaydet"), true) { DialogResult = DialogResult.OK };
-            cancel = new FluentButton(L.T("Cancel", "İptal"), false) { DialogResult = DialogResult.Cancel };
+            ok = new FluentButton(L.T("Save", "Kaydet", "保存"), true) { DialogResult = DialogResult.OK };
+            cancel = new FluentButton(L.T("Cancel", "İptal", "取消"), false) { DialogResult = DialogResult.Cancel };
             int bw = (ClientSize.Width - S(24) * 2 - S(8)) / 2;
             ok.SetBounds(S(24), ClientSize.Height - S(56), bw, S(34));
             cancel.SetBounds(S(24) + bw + S(8), ClientSize.Height - S(56), bw, S(34));

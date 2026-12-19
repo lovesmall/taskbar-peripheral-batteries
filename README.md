@@ -33,6 +33,7 @@ Confirmed on real hardware:
 | PRO X 2 LIGHTSPEED headset | LIGHTSPEED dongle | Centurion, battery feature `0x0104` |
 | PRO X SUPERLIGHT 2 mouse | LIGHTSPEED receiver, or USB-C cable | HID++ 2.0 `0x1004` Unified Battery |
 | PRO X TKL LIGHTSPEED keyboard | LIGHTSPEED receiver, or USB-C cable | HID++ 2.0 `0x1004` Unified Battery |
+| Xbox controller (rechargeable battery) | Xbox Wireless Adapter for Windows | XInput battery level |
 
 Should work with (same protocols, not every model tested):
 
@@ -41,6 +42,9 @@ Should work with (same protocols, not every model tested):
   HID++ 2.0 devices with a battery feature (`0x1004`, `0x1000`, `0x1001`)
 - **Headsets** with HID++ battery reporting (`0x1F20` / `0x1004`): G533, G733, G933, G935, G535, PRO X Wireless and similar
 - **Newer headsets** that use the Centurion protocol like the PRO X 2
+- **Xbox controllers** on the Xbox Wireless Adapter for Windows. Windows only reports four levels for them, so the
+  charge is approximate: full, about 55 %, about 25 % or about 5 %. A controller on Bluetooth or on a USB cable
+  reports no battery and is not listed
 
 If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and paste the output in an
 [issue](../../issues). `--probe --raw` adds the raw HID++ traffic.
@@ -67,14 +71,21 @@ If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and past
   test notification
 - *Check every*: 30 seconds to 5 minutes (devices also report changes on their own, see below)
 - *Devices*: rename, hide, show on the tray icon, forget a device that is no longer used
-- *Language / Dil*, *Start with Windows*, *Refresh now*, *Updates*, diagnostic log
+- *Language / Dil* (English, Türkçe, 简体中文, or the Windows language), *Start with Windows*, *Refresh now*, *Updates*, diagnostic log
 
 **Icon styles** (dark and light taskbar)
 
 ![Battery, low, charging, percentage, device and bar](docs/icons.png)
 
-Battery (red when low, with a bolt while charging), percentage, or the device glyph with a small bar. Icons are drawn
-for the taskbar's size and theme and redrawn when you change either.
+Battery (red when low, with a bolt while charging), percentage, or the device. Icons are drawn for the taskbar's size
+and theme and redrawn when you change either.
+
+In the device style a mouse, keyboard or gamepad is an outline that fills up with the charge: a mouse from the bottom
+up, a keyboard and a gamepad from left to right. The fill turns red when the battery is low, and a device that is not
+connected is a dimmed outline. Other devices (headsets …) keep their glyph with a small bar underneath, as in the
+picture above.
+
+![Mouse, keyboard and gamepad at 100, 75, 50, 25, 15 and 3 %, and not connected](docs/device-icons.png)
 
 **Notifications** are regular Windows notifications, so Do not disturb and the notification settings apply.
 
@@ -92,6 +103,7 @@ shared access and tags its requests with its own software id, so it does not loc
 | Receiver (LIGHTSPEED / Unifying / Bolt) | Reads the pairing registers (`0xB5`) for the paired devices, then talks HID++ 2.0 to each one. The receiver's *device connected / disconnected* notifications (`0x41`) report connects and disconnects as they happen, not only at the next check |
 | Device on a cable, headset on its own dongle | HID++ 2.0 at device index `0xFF` |
 | Centurion headset (PRO X 2 …) | 64-byte frames (report `0x51`) on usage page `0xFFA0`; the battery feature is reached through the dongle's bridge feature (`0x0003`) |
+| Xbox controller | Asks XInput (`XInputGetBatteryInformation`) for the battery level of each of its four controller slots |
 
 For every device the battery feature is discovered once (Unified Battery `0x1004`, Battery Status `0x1000`, Battery
 Voltage `0x1001`, ADC Measurement `0x1F20`), then read every *Check every* interval. Devices also push battery events
@@ -116,7 +128,8 @@ restarts itself a few seconds later. Installs wait while a fullscreen app (a gam
 - **The icon is hidden behind the ^ arrow**: Settings → Personalization → Taskbar → Other system tray icons →
   turn on TaskbarLogiBattery (the app does this once by itself on Windows 11).
 - **A device is not listed**: turn it on and move it, then *Refresh now*. Run `TaskbarLogiBattery.exe --probe` and
-  open an issue with the output.
+  open an issue with the output. For an Xbox controller the output has one line per XInput slot with what Windows
+  reports for it.
 - **Something looks wrong**: *Updates → Diagnostic log*, reproduce, then *Open log file* and attach it to an issue.
 
 ## Building
@@ -126,7 +139,10 @@ No .NET SDK needed; the C# compiler that ships with Windows is used.
 ```bat
 build.bat            :: TaskbarLogiBattery.exe
 build-installer.bat  :: dist\TaskbarLogiBattery-Setup-x.y.z.exe (needs Inno Setup 6)
+test.bat             :: builds Tests.exe from src\*.cs and tests\*.cs and runs it
 ```
+
+`Tests.exe --sheet icons.png` draws every device icon at every tray size, for a look at a change to `src/DeviceIcon.cs`.
 
 `TaskbarLogiBattery.exe --dev` runs a second copy next to the installed one, with its own settings
 (`HKCU\Software\TaskbarLogiBattery.Dev`) and no update checks.
@@ -139,8 +155,9 @@ configured) and publish the release; installed copies pick it up on their own wi
 | `src/Hid.cs` | HID enumeration and overlapped I/O |
 | `src/Hidpp.cs` | HID++ request / reply matching over the short and long report collections |
 | `src/Centurion.cs` | Centurion framing, bridge and feature discovery |
+| `src/XInput.cs` | Battery level of Xbox controllers |
 | `src/Devices.cs` | Device discovery, polling, notifications, connect / disconnect tracking |
-| `src/App.cs`, `src/TaskbarWidget.cs`, `src/Flyout.cs`, `src/Icons.cs`, `src/TrayIcon.cs`, `src/Win11Menu.cs` | The UI |
+| `src/App.cs`, `src/TaskbarWidget.cs`, `src/Flyout.cs`, `src/Icons.cs`, `src/DeviceIcon.cs`, `src/TrayIcon.cs`, `src/Win11Menu.cs` | The UI |
 
 ## Credits
 
@@ -183,7 +200,7 @@ kulaklıklar da çalışmalı. Cihazın görünmüyorsa terminalde `TaskbarLogiB
 
 **Kullanım:** Görev çubuğundaki yazıya ya da simgeye tıkla, panel açılsın; yazıyı sürükleyerek konumunu ayarlayabilirsin; paneldeki bir cihaza sağ tıklayarak yeniden adlandır, gizle ya da unut.
 Simgenin üzerine gelince tüm cihazlar ipucunda görünür. Sağ tık menüsünde (Windows 11 Fluent tarzı): görev çubuğu yazısı (açık/kapalı, bildirim alanı simgesini de göster, saatin yanında / solda), simgenin hangi
-cihazı göstereceği (varsayılan: en düşük pil) ve stili (pil, yüzde, cihaz ve çubuk), her cihaz için ayrı simge,
+cihazı göstereceği (varsayılan: en düşük pil) ve stili (pil, yüzde, cihaz), her cihaz için ayrı simge,
 bildirim ayarları ve düşük pil seviyesi (%5–30), denetleme sıklığı, cihazlar, dil, Windows ile başlat, güncellemeler ve
 tanılama günlüğü.
 
