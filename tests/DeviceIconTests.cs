@@ -57,23 +57,23 @@ namespace TaskbarLogiBattery.Tests
                 Runner.Equal(Count(full, IsFill), Count(DeviceIcon.Render(size, shape, 150, Outline, Fill), IsFill), name + " above 100");
             }));
 
-            Runner.Test("icon: at half charge a mouse is filled below the middle, a keyboard and a gamepad left of it", () => Each((shape, size, name) =>
+            Runner.Test("icon: at half charge the lower half is filled, whatever the device", () => Each((shape, size, name) =>
             {
                 uint[] px = DeviceIcon.Render(size, shape, 50, Outline, Fill);
-                bool vertical = shape == DeviceIcon.Shape.Mouse;
-                int fillFilledSide = 0, fillEmptySide = 0, outlineFilledSide = 0, outlineEmptySide = 0;
+                int edge = DeviceIcon.FillEdge(size, shape, 50);
+                Runner.True(Math.Abs(edge - size / 2) <= Math.Max(1, size / 12), name + " edge near the middle: " + edge);
+                int fillBelow = 0, fillAbove = 0, outlineBelow = 0, outlineAbove = 0;
                 for (int y = 0; y < size; y++)
                     for (int x = 0; x < size; x++)
                     {
-                        bool filledSide = vertical ? y >= size / 2 : x < size / 2;
                         uint p = px[y * size + x];
-                        if (IsFill(p)) { if (filledSide) fillFilledSide++; else fillEmptySide++; }
-                        if (IsOutline(p)) { if (filledSide) outlineFilledSide++; else outlineEmptySide++; }
+                        if (IsFill(p)) { if (y >= edge) fillBelow++; else fillAbove++; }
+                        if (IsOutline(p)) { if (y >= edge) outlineBelow++; else outlineAbove++; }
                     }
-                Runner.True(fillFilledSide > size, name + " filled half");
-                Runner.Equal(0, fillEmptySide, name + " fill in the empty half");
-                Runner.Equal(0, outlineFilledSide, name + " outline in the filled half");
-                Runner.True(outlineEmptySide > size / 2, name + " outline of the empty half");
+                Runner.True(fillBelow > size, name + " filled part");
+                Runner.Equal(0, fillAbove, name + " fill above the edge");
+                Runner.Equal(0, outlineBelow, name + " outline below the edge");
+                Runner.True(outlineAbove > size / 2, name + " outline of the empty part");
             }));
 
             Runner.Test("icon: the fill never shrinks while the charge rises", () => Each((shape, size, name) =>
@@ -88,19 +88,23 @@ namespace TaskbarLogiBattery.Tests
                 Runner.True(before > size * size / 4, name + " full area");
             }));
 
-            Runner.Test("icon: where the fill ends, at 16 px", () =>
+            Runner.Test("icon: where the fill starts, at 16 px", () =>
             {
+                // Mouse: inside rows 1..14. Keyboard: 4..11. Gamepad: 4..12.
                 Runner.Equal(16, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Mouse, 0), "mouse 0%");
                 Runner.Equal(14, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Mouse, 1), "mouse 1%");
                 Runner.Equal(8, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Mouse, 50), "mouse 50%");
                 Runner.Equal(1, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Mouse, 99), "mouse 99%");
                 Runner.Equal(0, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Mouse, 100), "mouse 100%");
-                Runner.Equal(0, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 0), "keyboard 0%");
-                Runner.Equal(2, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 1), "keyboard 1%");
+                Runner.Equal(16, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 0), "keyboard 0%");
+                Runner.Equal(11, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 1), "keyboard 1%");
                 Runner.Equal(8, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 50), "keyboard 50%");
-                Runner.Equal(15, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 99), "keyboard 99%");
-                Runner.Equal(16, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 100), "keyboard 100%");
-                Runner.Equal(8, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Gamepad, 50), "gamepad 50%");
+                Runner.Equal(4, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 99), "keyboard 99%");
+                Runner.Equal(0, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Keyboard, 100), "keyboard 100%");
+                Runner.Equal(16, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Gamepad, 0), "gamepad 0%");
+                Runner.Equal(12, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Gamepad, 1), "gamepad 1%");
+                Runner.Equal(9, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Gamepad, 50), "gamepad 50%");
+                Runner.Equal(0, DeviceIcon.FillEdge(16, DeviceIcon.Shape.Gamepad, 100), "gamepad 100%");
             });
 
             Runner.Test("icon: the silhouettes are symmetric left to right", () => Each((shape, size, name) =>
