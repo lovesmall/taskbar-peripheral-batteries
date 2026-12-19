@@ -73,8 +73,15 @@ If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and past
 
 ![Battery, low, charging, percentage, device and bar](docs/icons.png)
 
-Battery (red when low, with a bolt while charging), percentage, or the device glyph with a small bar. Icons are drawn
-for the taskbar's size and theme and redrawn when you change either.
+Battery (red when low, with a bolt while charging), percentage, or the device. Icons are drawn for the taskbar's size
+and theme and redrawn when you change either.
+
+In the device style a mouse, keyboard or gamepad is an outline that fills up with the charge: a mouse from the bottom
+up, a keyboard and a gamepad from left to right. The fill turns red when the battery is low, and a device that is not
+connected is a dimmed outline. Other devices (headsets …) keep their glyph with a small bar underneath, as in the
+picture above.
+
+![Mouse, keyboard and gamepad at 100, 75, 50, 25, 15 and 3 %, and not connected](docs/device-icons.png)
 
 **Notifications** are regular Windows notifications, so Do not disturb and the notification settings apply.
 
@@ -126,6 +133,7 @@ No .NET SDK needed; the C# compiler that ships with Windows is used.
 ```bat
 build.bat            :: TaskbarLogiBattery.exe
 build-installer.bat  :: dist\TaskbarLogiBattery-Setup-x.y.z.exe (needs Inno Setup 6)
+test.bat             :: builds Tests.exe from src\*.cs and tests\*.cs and runs it
 ```
 
 `TaskbarLogiBattery.exe --dev` runs a second copy next to the installed one, with its own settings
@@ -140,7 +148,7 @@ configured) and publish the release; installed copies pick it up on their own wi
 | `src/Hidpp.cs` | HID++ request / reply matching over the short and long report collections |
 | `src/Centurion.cs` | Centurion framing, bridge and feature discovery |
 | `src/Devices.cs` | Device discovery, polling, notifications, connect / disconnect tracking |
-| `src/App.cs`, `src/TaskbarWidget.cs`, `src/Flyout.cs`, `src/Icons.cs`, `src/TrayIcon.cs`, `src/Win11Menu.cs` | The UI |
+| `src/App.cs`, `src/TaskbarWidget.cs`, `src/Flyout.cs`, `src/Icons.cs`, `src/DeviceIcon.cs`, `src/TrayIcon.cs`, `src/Win11Menu.cs` | The UI |
 
 ## Credits
 
@@ -183,7 +191,7 @@ kulaklıklar da çalışmalı. Cihazın görünmüyorsa terminalde `TaskbarLogiB
 
 **Kullanım:** Görev çubuğundaki yazıya ya da simgeye tıkla, panel açılsın; yazıyı sürükleyerek konumunu ayarlayabilirsin; paneldeki bir cihaza sağ tıklayarak yeniden adlandır, gizle ya da unut.
 Simgenin üzerine gelince tüm cihazlar ipucunda görünür. Sağ tık menüsünde (Windows 11 Fluent tarzı): görev çubuğu yazısı (açık/kapalı, bildirim alanı simgesini de göster, saatin yanında / solda), simgenin hangi
-cihazı göstereceği (varsayılan: en düşük pil) ve stili (pil, yüzde, cihaz ve çubuk), her cihaz için ayrı simge,
+cihazı göstereceği (varsayılan: en düşük pil) ve stili (pil, yüzde, cihaz), her cihaz için ayrı simge,
 bildirim ayarları ve düşük pil seviyesi (%5–30), denetleme sıklığı, cihazlar, dil, Windows ile başlat, güncellemeler ve
 tanılama günlüğü.
 

@@ -24,7 +24,7 @@ namespace TaskbarLogiBattery
 
         public int LowThreshold = 20;   // %
         public int PollSeconds = 60;
-        public int IconStyle = 0;       // 0 = battery, 1 = percentage, 2 = device + bar
+        public int IconStyle = 0;       // 0 = battery, 1 = percentage, 2 = device (see DeviceIcon)
         public int WidgetAnchor = 0;    // 0 = next to the tray, 1 = left edge of the taskbar
         public int WidgetOffset = 8;    // gap to the anchor edge, physical px
         public int Language = 0;        // 0 = Windows language, 1 = Turkish, 2 = English

@@ -459,7 +459,7 @@ namespace TaskbarLogiBattery
             icon.DropDownItems.Add(new ToolStripSeparator());
             icon.DropDownItems.Add(Choice(L.T("Battery", "Pil simgesi"), settings.IconStyle == 0, () => settings.IconStyle = 0));
             icon.DropDownItems.Add(Choice(L.T("Percentage", "Yüzde"), settings.IconStyle == 1, () => settings.IconStyle = 1));
-            icon.DropDownItems.Add(Choice(L.T("Device and bar", "Cihaz ve çubuk"), settings.IconStyle == 2, () => settings.IconStyle = 2));
+            icon.DropDownItems.Add(Choice(L.T("Device", "Cihaz"), settings.IconStyle == 2, () => settings.IconStyle = 2));
             icon.DropDownItems.Add(new ToolStripSeparator());
             icon.DropDownItems.Add(Toggle(L.T("One icon per device", "Her cihaz için ayrı simge"), settings.PerDeviceIcons, v => settings.PerDeviceIcons = v));
 

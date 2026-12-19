@@ -24,6 +24,10 @@ jobs:
         shell: cmd
         run: build.bat
 
+      - name: Run tests
+        shell: cmd
+        run: test.bat
+
       - name: Sign exe
         shell: pwsh
         run: ./tools/sign.ps1 -Files TaskbarLogiBattery.exe
