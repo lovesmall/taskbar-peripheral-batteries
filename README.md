@@ -41,6 +41,9 @@ Should work with (same protocols, not every model tested):
   HID++ 2.0 devices with a battery feature (`0x1004`, `0x1000`, `0x1001`)
 - **Headsets** with HID++ battery reporting (`0x1F20` / `0x1004`): G533, G733, G933, G935, G535, PRO X Wireless and similar
 - **Newer headsets** that use the Centurion protocol like the PRO X 2
+- **Xbox controllers** on the Xbox Wireless Adapter for Windows (not yet confirmed on real hardware). Windows only
+  reports four levels for them, so the charge is approximate: full, about 55 %, about 25 % or about 5 %. A controller
+  on Bluetooth or on a USB cable reports no battery and is not listed
 
 If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and paste the output in an
 [issue](../../issues). `--probe --raw` adds the raw HID++ traffic.
@@ -99,6 +102,7 @@ shared access and tags its requests with its own software id, so it does not loc
 | Receiver (LIGHTSPEED / Unifying / Bolt) | Reads the pairing registers (`0xB5`) for the paired devices, then talks HID++ 2.0 to each one. The receiver's *device connected / disconnected* notifications (`0x41`) report connects and disconnects as they happen, not only at the next check |
 | Device on a cable, headset on its own dongle | HID++ 2.0 at device index `0xFF` |
 | Centurion headset (PRO X 2 …) | 64-byte frames (report `0x51`) on usage page `0xFFA0`; the battery feature is reached through the dongle's bridge feature (`0x0003`) |
+| Xbox controller | Asks XInput (`XInputGetBatteryInformation`) for the battery level of each of its four controller slots |
 
 For every device the battery feature is discovered once (Unified Battery `0x1004`, Battery Status `0x1000`, Battery
 Voltage `0x1001`, ADC Measurement `0x1F20`), then read every *Check every* interval. Devices also push battery events
@@ -123,7 +127,8 @@ restarts itself a few seconds later. Installs wait while a fullscreen app (a gam
 - **The icon is hidden behind the ^ arrow**: Settings → Personalization → Taskbar → Other system tray icons →
   turn on TaskbarLogiBattery (the app does this once by itself on Windows 11).
 - **A device is not listed**: turn it on and move it, then *Refresh now*. Run `TaskbarLogiBattery.exe --probe` and
-  open an issue with the output.
+  open an issue with the output. For an Xbox controller the output has one line per XInput slot with what Windows
+  reports for it.
 - **Something looks wrong**: *Updates → Diagnostic log*, reproduce, then *Open log file* and attach it to an issue.
 
 ## Building
@@ -149,6 +154,7 @@ configured) and publish the release; installed copies pick it up on their own wi
 | `src/Hid.cs` | HID enumeration and overlapped I/O |
 | `src/Hidpp.cs` | HID++ request / reply matching over the short and long report collections |
 | `src/Centurion.cs` | Centurion framing, bridge and feature discovery |
+| `src/XInput.cs` | Battery level of Xbox controllers |
 | `src/Devices.cs` | Device discovery, polling, notifications, connect / disconnect tracking |
 | `src/App.cs`, `src/TaskbarWidget.cs`, `src/Flyout.cs`, `src/Icons.cs`, `src/DeviceIcon.cs`, `src/TrayIcon.cs`, `src/Win11Menu.cs` | The UI |
 

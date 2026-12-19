@@ -168,7 +168,7 @@ namespace TaskbarLogiBattery
             cards.Clear();
 
             using (Font title = Theme.NewFont(Theme.TextFont, 14 * s, FontStyle.Bold))
-                TextRenderer.DrawText(g, L.T("Logitech devices", "Logitech cihazları", "罗技设备"), title,
+                TextRenderer.DrawText(g, L.T("Devices", "Cihazlar", "设备"), title,
                     new Rectangle(Px(Margin0 + 4), 0, Width - Px(2 * Margin0), Px(Header0)), Theme.Text,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
@@ -189,7 +189,7 @@ namespace TaskbarLogiBattery
         {
             Icons.DrawGlyph(g, "", 32 * s, new RectangleF(r.X, r.Y + Px(14), r.Width, Px(44)), Theme.TertiaryText);
             using (Font f = Theme.NewFont(Theme.TextFont, 14 * s, FontStyle.Bold))
-                TextRenderer.DrawText(g, L.T("No Logitech device found", "Logitech cihazı bulunamadı", "未找到罗技设备"), f,
+                TextRenderer.DrawText(g, L.T("No device found", "Cihaz bulunamadı", "未找到设备"), f,
                     new Rectangle(r.X, r.Y + Px(64), r.Width, Px(24)), Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
             using (Font f = Theme.NewFont(Theme.TextFont, 12 * s))
                 TextRenderer.DrawText(g, L.T("Plug in the receiver and turn the device on.", "Alıcıyı tak ve cihazı aç.", "请插上接收器并打开设备。"), f,
