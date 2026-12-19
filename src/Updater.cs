@@ -15,7 +15,7 @@ namespace TaskbarLogiBattery
         // This fork's releases. Pointing at the upstream project would let its next release replace this build.
         public const string Repo = "lovesmall/taskbar-peripheral-batteries";
 
-        // Handled by the installer: run without UI and start TaskbarLogiBattery again when done.
+        // Handled by the installer: run without UI and start TaskbarPeripheralBatteries again when done.
         const string SilentArgs = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RESTARTAPP=1";
 
         public static readonly Version Current = Normalize(Assembly.GetExecutingAssembly().GetName().Version);
@@ -50,7 +50,7 @@ namespace TaskbarLogiBattery
                 {
                     var asset = (Dictionary<string, object>)o;
                     string name = (string)asset["name"];
-                    if (!name.StartsWith("TaskbarLogiBattery-Setup-", StringComparison.OrdinalIgnoreCase) ||
+                    if (!name.StartsWith("TaskbarPeripheralBatteries-Setup-", StringComparison.OrdinalIgnoreCase) ||
                         !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
                     InstallerUrl = (string)asset["browser_download_url"];
                     object digest;
@@ -70,7 +70,7 @@ namespace TaskbarLogiBattery
         public string Download()
         {
             if (InstallerUrl == null) throw new InvalidOperationException("No installer attached to the release.");
-            string file = Path.Combine(Path.GetTempPath(), "TaskbarLogiBattery-Setup-" + Latest.ToString(3) + ".exe");
+            string file = Path.Combine(Path.GetTempPath(), "TaskbarPeripheralBatteries-Setup-" + Latest.ToString(3) + ".exe");
             using (WebClient web = NewClient())
                 web.DownloadFile(InstallerUrl, file);
 
@@ -99,7 +99,7 @@ namespace TaskbarLogiBattery
         {
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;   // TLS 1.2
             var web = new WebClient();
-            web.Headers[HttpRequestHeader.UserAgent] = "TaskbarLogiBattery/" + Current.ToString(3);
+            web.Headers[HttpRequestHeader.UserAgent] = "TaskbarPeripheralBatteries/" + Current.ToString(3);
             return web;
         }
 

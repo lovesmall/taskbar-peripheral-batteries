@@ -7,7 +7,7 @@
 - **决定**：更新器（`src/Updater.cs` 里的 `Updater.Repo`）指向 `lovesmall/taskbar-peripheral-batteries`，不再指向上游 `batuhanbecel/TaskbarLogiBattery`。
 - **原因**：本仓库是在上游基础上改过的版本。继续跟随上游的话，上游一发新版，自动更新就会把本地改动整个替换掉。
 - **影响**：本仓库还没有 Release 时，自动检查找不到新版本，什么都不做；手动点“Check now”会提示连不上 GitHub。要发新版：改 `src/AssemblyInfo.cs` 里的版本号，再推一个 `v1.2.3` 这样的 tag。
-- **没有改的地方**：安装程序里的发布者链接、winget 清单仍然是上游的信息。tag 触发的 “Submit to winget” 步骤在没有配置 `WINGET_TOKEN` 时会自动跳过，不会向 winget 提交任何东西。
+- **没有改的地方**：`winget/` 清单和 `tools/winget.ps1` 仍然是上游的信息，本仓库不使用它们（见下面“程序改名”）。
 
 ## 界面语言增加简体中文
 
@@ -43,7 +43,7 @@
 - **低电量提醒**：默认阈值是 20%，所以手柄要到“空”档（约 5%）才会变红并提醒。想在“低”档就提醒，把阈值调到 25% 或 30%。
 - **不显示的情况**：蓝牙连接（XInput 读不到电量）、USB 线连接（XInput 报告为有线、没有电池）、电池类型未知（文档说明此时档位无效）。
 - **设备身份**：XInput 不提供序列号或型号，所以手柄按槽位识别，设备 ID 是 `x1` 到 `x4`，名字是 “Xbox Controller”“Xbox Controller 2”…，可以在菜单里改名。同一个手柄换了槽位会被当成另一个设备。
-- **数据**：和罗技设备一样记在 `HKCU\Software\TaskbarLogiBattery\Devices\x1` 这样的键下；“忘记此设备”会删除它，别的数据不受影响。
+- **数据**：和罗技设备一样记在 `HKCU\Software\TaskbarPeripheralBatteries\Devices\x1` 这样的键下；“忘记此设备”会删除它，别的数据不受影响。
 - **验证情况**：2026-12-19 在真实硬件上确认过一次。手柄用充电电池、通过 Xbox 无线适配器连接，`--probe` 输出 `XInput slot 1: NiMH battery, level full`，设备列表里出现 `x1 Xbox Controller 100%`。“中”“低”“空”三档和关机后的断开还没有在真机上观察到。`TaskbarLogiBattery.exe --probe` 会打印每个槽位 Windows 报告的原始内容，可以随时再确认。
 
 ## 三种设备统一自下而上填充
@@ -51,3 +51,15 @@
 - **决定**：键盘和手柄原本自左向右填充，改为和鼠标一样自下而上。三种设备方向一致，看一眼不用再分辨“这个是横着还是竖着”。
 - **代价**：键盘和手柄是扁的，竖直方向可用的行数少，刻度比横向粗。24 像素下键盘内部有 11 行（横向时是 21 列），16 像素下只有 8 行。手柄的电量先填进两个握把，50% 以下看起来是底部两个分开的色块。
 - **实现**：`DeviceIcon` 里去掉了“横向填充”这条分支，填充边界现在一律是一条水平的像素线。
+
+## 程序改名为 Taskbar Peripheral Batteries
+
+- **决定**：程序不再叫 TaskbarLogiBattery。它现在也显示 Xbox 手柄，名字里的 “Logi” 不再准确，新名字和仓库名一致。
+- **两种写法**：给人看的地方写 “Taskbar Peripheral Batteries”（菜单、安装界面、开始菜单、通知来源）；文件名和标识写 `TaskbarPeripheralBatteries`（exe、安装包、注册表键、日志目录、自启动项）。
+- **是一个独立的程序**：安装包用了新的 AppId，会和旧的 TaskbarLogiBattery 并排安装，不会覆盖它。两个可以同时运行，所以装好新版后要手动卸载旧版，否则任务栏里会有两份。
+- **旧设置的处理**：新程序第一次运行时，把 `HKCU\Software\TaskbarLogiBattery` 下的设置、设备名和记住的设备复制到 `HKCU\Software\TaskbarPeripheralBatteries`。新键里已经有的值不覆盖（例如安装程序写入的语言）。只做一次，用 `ImportedLegacySettings` 这个值做标记。旧键原样保留，卸载旧版时由旧版的卸载程序删除。
+- **不会自动搬过来的**：旧版的“开机自动启动”项属于旧版，不复制；新版装的时候重新勾选即可。旧版的诊断日志留在原目录。
+- **更新**：Release 里的安装包改名为 `TaskbarPeripheralBatteries-Setup-x.y.z.exe`。已经装好的旧名字版本只认旧文件名，不会自动更新到新版，需要手动安装一次。
+- **没有改的地方**：C# 的命名空间仍是 `TaskbarLogiBattery`，这样以后合并上游的改动、给上游提 PR 时冲突最少；用户看不到它。`LICENSE` 和版权声明保留原作者。
+- **winget**：CI 里的 “Submit to winget” 步骤已删除。它提交的是上游的包（`batuhanbecel.TaskbarLogiBattery`），不该由本仓库提交；`winget/` 和 `tools/winget.ps1` 留着没动，方便以后和上游对比。
+- **发布者**：安装程序里的发布者写的是 `lovesmall`，支持和更新链接指向本仓库。

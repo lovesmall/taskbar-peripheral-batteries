@@ -30,7 +30,7 @@ jobs:
 
       - name: Sign exe
         shell: pwsh
-        run: ./tools/sign.ps1 -Files TaskbarLogiBattery.exe
+        run: ./tools/sign.ps1 -Files TaskbarPeripheralBatteries.exe
 
       - name: Build installer
         shell: cmd
@@ -38,29 +38,20 @@ jobs:
 
       - name: Sign installer
         shell: pwsh
-        run: ./tools/sign.ps1 -Files (Get-ChildItem dist\TaskbarLogiBattery-Setup-*.exe).FullName
+        run: ./tools/sign.ps1 -Files (Get-ChildItem dist\TaskbarPeripheralBatteries-Setup-*.exe).FullName
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TaskbarLogiBattery
+          name: TaskbarPeripheralBatteries
           path: |
-            TaskbarLogiBattery.exe
-            dist/TaskbarLogiBattery-Setup-*.exe
+            TaskbarPeripheralBatteries.exe
+            dist/TaskbarPeripheralBatteries-Setup-*.exe
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            dist/TaskbarLogiBattery-Setup-*.exe
-            TaskbarLogiBattery.exe
+            dist/TaskbarPeripheralBatteries-Setup-*.exe
+            TaskbarPeripheralBatteries.exe
           generate_release_notes: true
-
-      - name: Submit to winget
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        env:
-          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
-        run: |
-          $version = "${{ github.ref_name }}".TrimStart("v")
-          ./tools/winget.ps1 -Version $version -InstallerPath "dist/TaskbarLogiBattery-Setup-$version.exe" -Submit

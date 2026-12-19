@@ -8,7 +8,7 @@ namespace TaskbarLogiBattery
     {
         public const string Arg = "--autostart";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        static string Name { get { return Program.Dev ? "TaskbarLogiBattery.Dev" : "TaskbarLogiBattery"; } }
+        static string Name { get { return Program.Dev ? "TaskbarPeripheralBatteries.Dev" : "TaskbarPeripheralBatteries"; } }
 
         static string Command { get { return "\"" + Application.ExecutablePath + "\" " + Arg + (Program.Dev ? " --dev" : ""); } }
 

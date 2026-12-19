@@ -14,7 +14,7 @@ try {
         Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
     if (-not $signtool) { throw "signtool.exe not found (Windows SDK)" }
     foreach ($f in $Files) {
-        & $signtool sign /f $pfx /p $env:SIGN_CERT_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d TaskbarLogiBattery $f
+        & $signtool sign /f $pfx /p $env:SIGN_CERT_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "Taskbar Peripheral Batteries" $f
         if ($LASTEXITCODE -ne 0) { throw "signing failed: $f" }
     }
 }

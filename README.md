@@ -1,6 +1,10 @@
-# TaskbarLogiBattery
+# Taskbar Peripheral Batteries
 
-Battery levels of your Logitech mouse, keyboard and headset in the Windows 11 taskbar, **without G HUB**.
+Battery levels of your Logitech mouse, keyboard and headset, and of your Xbox controller, in the Windows 11 taskbar,
+**without G HUB**.
+
+A fork of [TaskbarLogiBattery](https://github.com/batuhanbecel/TaskbarLogiBattery) by Batuhan Becel, with Xbox
+controllers, device outlines that fill up with the charge, and Simplified Chinese.
 
 ![Headset, keyboard and mouse battery in the taskbar](docs/taskbar.png)
 
@@ -17,12 +21,16 @@ Battery levels of your Logitech mouse, keyboard and headset in the Windows 11 ta
 
 ## Install
 
-Download `TaskbarLogiBattery-Setup-x.y.z.exe` from [Releases](../../releases) and run it. It installs for your user
+Download `TaskbarPeripheralBatteries-Setup-x.y.z.exe` from [Releases](../../releases) and run it. It installs for your user
 only (no UAC prompt) and can start the app when you sign in.
 
-A portable `TaskbarLogiBattery.exe` is attached to each release too; put it anywhere and run it.
+A portable `TaskbarPeripheralBatteries.exe` is attached to each release too; put it anywhere and run it.
 
 Requires Windows 10 or 11 with .NET Framework 4.x (preinstalled).
+
+Coming from TaskbarLogiBattery: this is a separate program and installs next to it. On its first run it takes over
+the old settings, device names and remembered devices. Uninstall TaskbarLogiBattery afterwards, or both will sit in
+the taskbar.
 
 ## Supported devices
 
@@ -46,7 +54,7 @@ Should work with (same protocols, not every model tested):
   charge is approximate: full, about 55 %, about 25 % or about 5 %. A controller on Bluetooth or on a USB cable
   reports no battery and is not listed
 
-If yours is missing, run `TaskbarLogiBattery.exe --probe` in a terminal and paste the output in an
+If yours is missing, run `TaskbarPeripheralBatteries.exe --probe` in a terminal and paste the output in an
 [issue](../../issues). `--probe --raw` adds the raw HID++ traffic.
 
 ## Usage
@@ -90,7 +98,7 @@ picture above.
 
 ![Low battery notification](docs/toast.png)
 
-Settings live in `HKCU\Software\TaskbarLogiBattery`.
+Settings live in `HKCU\Software\TaskbarPeripheralBatteries`.
 
 ## How it works
 
@@ -125,8 +133,8 @@ restarts itself a few seconds later. Installs wait while a fullscreen app (a gam
 ## Troubleshooting
 
 - **The icon is hidden behind the ^ arrow**: Settings → Personalization → Taskbar → Other system tray icons →
-  turn on TaskbarLogiBattery (the app does this once by itself on Windows 11).
-- **A device is not listed**: turn it on and move it, then *Refresh now*. Run `TaskbarLogiBattery.exe --probe` and
+  turn on Taskbar Peripheral Batteries (the app does this once by itself on Windows 11).
+- **A device is not listed**: turn it on and move it, then *Refresh now*. Run `TaskbarPeripheralBatteries.exe --probe` and
   open an issue with the output. For an Xbox controller the output has one line per XInput slot with what Windows
   reports for it.
 - **Something looks wrong**: *Updates → Diagnostic log*, reproduce, then *Open log file* and attach it to an issue.
@@ -136,15 +144,15 @@ restarts itself a few seconds later. Installs wait while a fullscreen app (a gam
 No .NET SDK needed; the C# compiler that ships with Windows is used.
 
 ```bat
-build.bat            :: TaskbarLogiBattery.exe
-build-installer.bat  :: dist\TaskbarLogiBattery-Setup-x.y.z.exe (needs Inno Setup 6)
+build.bat            :: TaskbarPeripheralBatteries.exe
+build-installer.bat  :: dist\TaskbarPeripheralBatteries-Setup-x.y.z.exe (needs Inno Setup 6)
 test.bat             :: builds Tests.exe from src\*.cs and tests\*.cs and runs it
 ```
 
 `Tests.exe --sheet icons.png` draws every device icon at every tray size, for a look at a change to `src/DeviceIcon.cs`.
 
-`TaskbarLogiBattery.exe --dev` runs a second copy next to the installed one, with its own settings
-(`HKCU\Software\TaskbarLogiBattery.Dev`) and no update checks.
+`TaskbarPeripheralBatteries.exe --dev` runs a second copy next to the installed one, with its own settings
+(`HKCU\Software\TaskbarPeripheralBatteries.Dev`) and no update checks.
 
 The version comes from `src/AssemblyInfo.cs`. Pushing a tag like `v1.0.0` makes GitHub Actions build, sign (if
 configured) and publish the release; installed copies pick it up on their own within about 6 hours.
@@ -160,6 +168,8 @@ configured) and publish the release; installed copies pick it up on their own wi
 
 ## Credits
 
+- [TaskbarLogiBattery](https://github.com/batuhanbecel/TaskbarLogiBattery) by Batuhan Becel, the project this is a
+  fork of.
 - [Recopec/LogitechBatteryMonitor](https://github.com/Recopec/LogitechBatteryMonitor), the idea and the first look at
   the PRO X 2's Centurion battery request.
 - [HeadsetControl](https://github.com/Sapd/HeadsetControl) for documenting the Centurion protocol and its feature
@@ -187,14 +197,14 @@ Logitech mouse, klavye ve kulaklıklarının pil seviyesini **G HUB olmadan** Wi
 - Donanımla doğrudan konuşur (HID++ 2.0 ve Logitech'in Centurion protokolü); başka bir şey kurmaya gerek yok
 - Tek bir ~130 KB exe, birkaç MB RAM, yönetici izni yok, telemetri yok
 
-**Kurulum:** [Releases](../../releases) sayfasından `TaskbarLogiBattery-Setup-x.y.z.exe` dosyasını indirip çalıştır.
+**Kurulum:** [Releases](../../releases) sayfasından `TaskbarPeripheralBatteries-Setup-x.y.z.exe` dosyasını indirip çalıştır.
 Sadece senin kullanıcın için kurulur (UAC sormaz) ve istersen oturum açınca başlar. Taşınabilir
-`TaskbarLogiBattery.exe` de her sürümde var.
+`TaskbarPeripheralBatteries.exe` de her sürümde var.
 
 **Desteklenen cihazlar:** PRO X 2 LIGHTSPEED kulaklık, PRO X SUPERLIGHT 2 mouse ve PRO X TKL LIGHTSPEED klavye gerçek
 cihazlarla denendi. LIGHTSPEED, Unifying ya da Bolt alıcısına bağlı veya kabloyla takılı HID++ 2.0 mouse ve klavyeler,
 HID++ pil bildiren kulaklıklar (G533, G733, G933, G935, G535, PRO X Wireless…) ve PRO X 2 gibi Centurion kullanan yeni
-kulaklıklar da çalışmalı. Cihazın görünmüyorsa terminalde `TaskbarLogiBattery.exe --probe` çalıştırıp çıktıyı bir
+kulaklıklar da çalışmalı. Cihazın görünmüyorsa terminalde `TaskbarPeripheralBatteries.exe --probe` çalıştırıp çıktıyı bir
 [issue](../../issues) olarak gönder.
 
 **Kullanım:** Görev çubuğundaki yazıya ya da simgeye tıkla, panel açılsın; yazıyı sürükleyerek konumunu ayarlayabilirsin; paneldeki bir cihaza sağ tıklayarak yeniden adlandır, gizle ya da unut.
@@ -215,7 +225,7 @@ olarak kalır ve "bağlantı koptu" bildirimi gelmez. Cihazı kilitlemez; G HUB,
 **Güncellemeler:** Uygulama açıldıktan kısa süre sonra ve her 6 saatte bir GitHub'a bakar, yeni sürümü arka planda
 indirip SHA-256 ile doğrular ve sessizce kurar. Tam ekran bir oyun açıksa kurulum bekler.
 
-**Simge gizliyse:** Ayarlar → Kişiselleştirme → Görev çubuğu → Diğer sistem tepsisi simgeleri → TaskbarLogiBattery'yi aç.
+**Simge gizliyse:** Ayarlar → Kişiselleştirme → Görev çubuğu → Diğer sistem tepsisi simgeleri → Taskbar Peripheral Batteries'i aç.
 
 **Derleme:** `build.bat` (exe) ve `build-installer.bat` (kurulum, Inno Setup 6 gerekir). Kurulu sürümün yanında test
-için `TaskbarLogiBattery.exe --dev`.
+için `TaskbarPeripheralBatteries.exe --dev`.

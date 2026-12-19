@@ -18,10 +18,15 @@ namespace TaskbarLogiBattery
             if (args.Contains("--probe")) return Probe.Run();
 
             Dev = args.Contains("--dev");
-            if (Dev) Settings.Key = @"Software\TaskbarLogiBattery.Dev";
+            if (Dev) Settings.Key = @"Software\TaskbarPeripheralBatteries.Dev";
+            else
+            {
+                try { Settings.ImportLegacy(Settings.LegacyKey, Settings.Key); }
+                catch (Exception ex) { Log.Write("import of the old settings: " + ex.Message); }
+            }
 
             bool owned;
-            using (var mutex = new Mutex(true, Dev ? "TaskbarLogiBattery_Dev" : "TaskbarLogiBattery_SingleInstance", out owned))
+            using (var mutex = new Mutex(true, Dev ? "TaskbarPeripheralBatteries_Dev" : "TaskbarPeripheralBatteries_SingleInstance", out owned))
             {
                 if (!owned)
                 {
