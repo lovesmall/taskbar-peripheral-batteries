@@ -24,6 +24,7 @@ namespace TaskbarLogiBattery.Tests
             XInputTests.All();
             RenameTests.All();
             HidppTests.All();
+            ProbeTests.All();
 
             Console.WriteLine();
             Console.WriteLine(passed + " passed, " + failed + " failed, 0 skipped");

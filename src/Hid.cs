@@ -13,7 +13,7 @@ namespace TaskbarLogiBattery
         public string Path;
         public ushort Vid, Pid;
         public ushort UsagePage, Usage;
-        public int InputLength, OutputLength;
+        public int InputLength, OutputLength, FeatureLength;
         public string Product;
 
         // Collections of the same USB interface share this key (the path without &colNN and the collection suffix).
@@ -92,6 +92,7 @@ namespace TaskbarLogiBattery
                     info.Usage = caps.Usage;
                     info.InputLength = caps.InputReportByteLength;
                     info.OutputLength = caps.OutputReportByteLength;
+                    info.FeatureLength = caps.FeatureReportByteLength;
                 }
                 finally { HidD_FreePreparsedData(preparsed); }
 
@@ -189,6 +190,15 @@ namespace TaskbarLogiBattery
         public static HidStream Open(HidInfo info)
         {
             SafeFileHandle h = Hid.CreateFile(info.Path, Hid.GENERIC_READ | Hid.GENERIC_WRITE,
+                Hid.FILE_SHARE_READ | Hid.FILE_SHARE_WRITE, IntPtr.Zero, Hid.OPEN_EXISTING, Hid.FILE_FLAG_OVERLAPPED, IntPtr.Zero);
+            if (h.IsInvalid) return null;
+            return new HidStream(info, h);
+        }
+
+        // For listening only: without write access nothing can be sent to the device through this handle.
+        public static HidStream OpenReadOnly(HidInfo info)
+        {
+            SafeFileHandle h = Hid.CreateFile(info.Path, Hid.GENERIC_READ,
                 Hid.FILE_SHARE_READ | Hid.FILE_SHARE_WRITE, IntPtr.Zero, Hid.OPEN_EXISTING, Hid.FILE_FLAG_OVERLAPPED, IntPtr.Zero);
             if (h.IsInvalid) return null;
             return new HidStream(info, h);

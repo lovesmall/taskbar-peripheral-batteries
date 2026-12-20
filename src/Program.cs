@@ -16,6 +16,8 @@ namespace TaskbarLogiBattery
         {
             // --probe: print what is found to the console (for bug reports).
             if (args.Contains("--probe")) return Probe.Run();
+            // --listen VID[:PID] [seconds]: print what a device's HID collections send (read-only).
+            if (args.Contains("--listen")) return Probe.Listen(args);
 
             Dev = args.Contains("--dev");
             if (Dev) Settings.Key = @"Software\TaskbarPeripheralBatteries.Dev";
