@@ -19,7 +19,14 @@ namespace TaskbarLogiBattery
     class HidppEndpoint : IDisposable
     {
         public const byte ShortReport = 0x10, LongReport = 0x11;
-        const byte SoftwareId = 0x0B;
+
+        // Every program that talks HID++ to a device sees every reply, and tells its own apart by the software
+        // id it put in the request. TaskbarLogiBattery (the app's former name, and upstream) uses 0x0B: with
+        // the same id here, two copies running side by side take each other's answers, e.g. the index of
+        // another feature for the battery's, and show nonsense. --dev runs next to the installed copy, so it
+        // has its own id too.
+        public const byte LegacySoftwareId = 0x0B;
+        public static byte SoftwareId { get { return (byte)(Program.Dev ? 0x0E : 0x0D); } }
 
         public readonly HidInfo Info;          // the long-report collection
         public event Action<byte[]> Notification;
@@ -88,12 +95,9 @@ namespace TaskbarLogiBattery
             lock (pendingLock)
             {
                 byte[] k = pendingKey;
-                if (k != null && r[1] == k[0])
+                if (k != null)
                 {
-                    HidppReply reply = null;
-                    if (r[2] == k[1] && r[3] == k[2]) reply = new HidppReply { Data = r };
-                    else if (r[2] == 0xFF && r[3] == k[1] && r[4] == k[2] && r.Length > 5) reply = new HidppReply { Error = r[5] };
-                    else if (r[2] == 0x8F && r[3] == k[1] && r[4] == k[2] && r.Length > 5) reply = new HidppReply { Error = 0x100 + r[5] };
+                    HidppReply reply = Match(r, k);
                     if (reply != null)
                     {
                         pendingReply = reply;
@@ -107,10 +111,28 @@ namespace TaskbarLogiBattery
             if (handler != null) handler(r);
         }
 
+        // The reply (or error) to the request with this key, or null when the report answers something else:
+        // another request, another program's request, or nothing (a notification).
+        // key: device index, feature index (or register sub id), function | software id (or register address).
+        public static HidppReply Match(byte[] r, byte[] key)
+        {
+            if (r == null || key == null || r.Length < 4 || r[1] != key[0]) return null;
+            if (r[2] == key[1] && r[3] == key[2]) return new HidppReply { Data = r };
+            if (r.Length > 5 && r[3] == key[1] && r[4] == key[2])
+            {
+                if (r[2] == 0xFF) return new HidppReply { Error = r[5] };            // HID++ 2.0 error
+                if (r[2] == 0x8F) return new HidppReply { Error = 0x100 + r[5] };    // HID++ 1.0 error
+            }
+            return null;
+        }
+
+        // The third key byte of a HID++ 2.0 request.
+        public static byte FunctionByte(int function) { return (byte)((function << 4) | SoftwareId); }
+
         // HID++ 2.0 request: feature index + function (0..15). Returns null on timeout.
         public HidppReply Request(byte device, byte feature, int function, int timeoutMs, params byte[] args)
         {
-            return Send(LongReport, device, feature, (byte)((function << 4) | SoftwareId), timeoutMs, args);
+            return Send(LongReport, device, feature, FunctionByte(function), timeoutMs, args);
         }
 
         // HID++ 1.0 register access (receivers): subId 0x81 read short register, 0x83 read long register, 0x80 write.
