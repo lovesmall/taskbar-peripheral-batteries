@@ -16,3 +16,4 @@
 | 填充边界 | fill edge | 填充部分最上面的那一行像素；它和它下面的行都是填充 |
 | 近似电量 | `BatteryReading.Approximate` | 设备只报告档位、不报告百分比时换算出来的电量，浮窗里前面带 `~` |
 | 槽位 | XInput slot | XInput 给手柄分配的 4 个位置之一；Xbox 手柄按槽位识别 |
+| 软件标识 | HID++ software id | HID++ 请求里的 4 位数字，程序靠它在设备的回复里认出哪条是给自己的 |
